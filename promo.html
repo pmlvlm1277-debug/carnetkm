@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="fr-CA">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>CarnetKM — Ton registre de km, prêt pour ton comptable</title>
+    <meta name="description" content="CarnetKM suit ton kilométrage et tes dépenses d'auto pour livreurs et travailleurs autonomes au Canada. Dossier impôt T2125 et TP-80 ligne par ligne. Gratuit pour commencer, Pro à 4,99 $ CA/mois, 7 jours gratuits." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body { margin: 0; }
+
+      :root {
+        --bg: #f4f6f3;
+        --bg-raise: #ffffff;
+        --ink: #16211c;
+        --ink-soft: #43554c;
+        --line: #d7ded8;
+        --accent: #e8590c;
+        --accent-ink: #ffffff;
+        --accent-soft: #fdeee3;
+        --green: #1d7a4f;
+        --green-soft: #e3f2e9;
+        --asphalt: #141a17;
+        --asphalt-ink: #eef3ef;
+        --asphalt-soft: #a9bab0;
+        --shadow: 0 18px 40px -18px rgba(20, 30, 25, .28);
+        --radius: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #10140f;
+          --bg-raise: #1a201b;
+          --ink: #eef3ef;
+          --ink-soft: #a9bab0;
+          --line: #2c352e;
+          --accent: #f0762a;
+          --accent-soft: #33200f;
+          --green: #4cc38a;
+          --green-soft: #16301f;
+          --asphalt: #0b0e0c;
+          --shadow: 0 18px 40px -18px rgba(0, 0, 0, .6);
+        }
+      }
+
+      body {
+        font-family: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        line-height: 1.55;
+        -webkit-font-smoothing: antialiased;
+      }
+      .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+      a { color: inherit; }
+      .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+
+      /* Language toggle */
+      .topbar { display: flex; justify-content: flex-end; padding-top: 16px; }
+      .lang-toggle { display: inline-flex; border: 1px solid var(--line); background: var(--bg-raise); border-radius: 999px; padding: 3px; gap: 3px; }
+      .lang-toggle button {
+        border: none; background: transparent; color: var(--ink-soft); font: inherit; font-weight: 700; font-size: .85rem;
+        padding: 6px 14px; border-radius: 999px; cursor: pointer; min-height: 36px;
+      }
+      .lang-toggle button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+
+      /* ---------- Hero ---------- */
+      .hero { padding: 28px 0 8px; }
+      .audience {
+        display: inline-block;
+        font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+        color: var(--green); background: var(--green-soft);
+        padding: 7px 12px; border-radius: 999px;
+      }
+      h1 {
+        font-size: clamp(2.1rem, 6vw, 3.6rem);
+        line-height: 1.04; font-weight: 900; letter-spacing: -.02em;
+        margin: 18px 0 16px; max-width: 15ch;
+      }
+      h1 .hl { color: var(--accent); }
+      .lede { font-size: clamp(1.02rem, 2.4vw, 1.2rem); color: var(--ink-soft); max-width: 58ch; margin: 0 0 26px; }
+      .lede strong { color: var(--ink); }
+      .cta-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        min-height: 48px; padding: 12px 22px; border-radius: 10px;
+        font-weight: 700; font-size: 1rem; text-decoration: none; cursor: pointer;
+        border: 2px solid transparent; transition: transform .12s ease, background .12s ease;
+      }
+      .btn:active { transform: translateY(1px); }
+      .btn-primary { background: var(--accent); color: var(--accent-ink); }
+      .btn-primary:hover { background: #d14e08; }
+      @media (prefers-color-scheme: dark) { .btn-primary:hover { background: #ff8438; } }
+      .btn-ghost { border-color: var(--line); background: var(--bg-raise); color: var(--ink); }
+      .btn-ghost:hover { border-color: var(--ink-soft); }
+      .price-line { margin: 16px 0 0; font-size: .95rem; color: var(--ink-soft); }
+      .price-line .mono { color: var(--ink); font-weight: 600; }
+
+      /* Odometer strip */
+      .odo {
+        margin-top: 40px; background: var(--asphalt); color: var(--asphalt-ink);
+        border-radius: var(--radius); padding: 22px 24px;
+        display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px;
+      }
+      .odo .cell .num { font-family: "IBM Plex Mono", monospace; font-size: clamp(1.25rem, 3.2vw, 1.8rem); font-weight: 600; letter-spacing: .02em; }
+      .odo .cell .lbl { font-size: .78rem; color: var(--asphalt-soft); text-transform: uppercase; letter-spacing: .07em; margin-top: 4px; }
+      @media (max-width: 640px) { .odo { grid-template-columns: repeat(2, 1fr); } }
+
+      /* ---------- Sections ---------- */
+      section { padding: 56px 0 0; }
+      h2 { font-size: clamp(1.5rem, 3.6vw, 2.1rem); font-weight: 800; letter-spacing: -.015em; margin: 0 0 10px; }
+      .sec-sub { color: var(--ink-soft); max-width: 62ch; margin: 0 0 28px; }
+
+      /* Example summary */
+      .example-card {
+        background: var(--bg-raise); border: 1px solid var(--line); border-radius: var(--radius);
+        box-shadow: var(--shadow); overflow: hidden;
+      }
+      .example-head {
+        display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+        padding: 16px 22px; border-bottom: 1px dashed var(--line);
+      }
+      .example-head .title { font-weight: 800; font-size: 1.05rem; }
+      .tag-exemple {
+        font-size: .72rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase;
+        background: var(--accent-soft); color: var(--accent); padding: 5px 10px; border-radius: 999px;
+      }
+      .example-grid { display: grid; grid-template-columns: 1.1fr .9fr; }
+      @media (max-width: 720px) { .example-grid { grid-template-columns: 1fr; } }
+      .ex-rows { padding: 10px 22px 18px; }
+      .ex-row {
+        display: flex; justify-content: space-between; gap: 16px;
+        padding: 11px 0; border-bottom: 1px solid var(--line); font-size: .98rem;
+      }
+      .ex-row:last-child { border-bottom: none; }
+      .ex-row .k { color: var(--ink-soft); }
+      .ex-row .v { font-family: "IBM Plex Mono", monospace; font-weight: 600; white-space: nowrap; }
+      .ex-row.total .k { color: var(--ink); font-weight: 700; }
+      .ex-row.total .v { color: var(--green); font-size: 1.08rem; }
+      .ex-side {
+        background: var(--green-soft); padding: 22px;
+        display: flex; flex-direction: column; justify-content: center; gap: 6px;
+      }
+      .ex-side .big { font-family: "IBM Plex Mono", monospace; font-size: 2.4rem; font-weight: 600; color: var(--green); line-height: 1; }
+      .ex-side p { margin: 0; color: var(--ink-soft); font-size: .95rem; }
+      .ex-side p strong { color: var(--ink); }
+      .example-note { padding: 0 22px 18px; font-size: .85rem; color: var(--ink-soft); margin: 0; }
+
+      /* Steps */
+      .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+      @media (max-width: 720px) { .steps { grid-template-columns: 1fr; } }
+      .step {
+        background: var(--bg-raise); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px;
+      }
+      .step .n {
+        font-family: "IBM Plex Mono", monospace; font-weight: 600; font-size: .85rem;
+        color: var(--accent); background: var(--accent-soft);
+        display: inline-block; padding: 4px 10px; border-radius: 6px; margin-bottom: 12px;
+      }
+      .step h3 { margin: 0 0 8px; font-size: 1.08rem; font-weight: 800; }
+      .step p { margin: 0; color: var(--ink-soft); font-size: .96rem; }
+
+      /* Pricing toggle */
+      .billing { display: inline-flex; background: var(--bg-raise); border: 1px solid var(--line); border-radius: 999px; padding: 4px; gap: 4px; margin-bottom: 20px; flex-wrap: wrap; }
+      .billing button {
+        border: none; background: transparent; color: var(--ink-soft); font: inherit; font-weight: 700; font-size: .92rem;
+        padding: 8px 16px; border-radius: 999px; cursor: pointer; min-height: 40px;
+      }
+      .billing button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+      .price-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+      @media (max-width: 720px) { .price-cards { grid-template-columns: 1fr; } }
+      .pcard { border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-raise); padding: 24px; }
+      .pcard.pro { border: 2px solid var(--accent); }
+      .pcard h3 { margin: 0 0 4px; font-size: 1.15rem; font-weight: 800; }
+      .pcard .who { color: var(--ink-soft); font-size: .92rem; margin: 0 0 16px; }
+      .pcard .amount { font-family: "IBM Plex Mono", monospace; font-size: 2.2rem; font-weight: 600; line-height: 1; }
+      .pcard .per { color: var(--ink-soft); font-size: .95rem; margin: 6px 0 18px; min-height: 1.5em; }
+      .pcard ul { margin: 0 0 22px; padding: 0; list-style: none; }
+      .pcard li { padding: 6px 0 6px 26px; position: relative; font-size: .96rem; }
+      .pcard li::before { content: "✓"; position: absolute; left: 0; color: var(--green); font-weight: 800; }
+      .pcard li.off { color: var(--ink-soft); }
+      .pcard li.off::before { content: "—"; color: var(--ink-soft); }
+      .pcard .btn { width: 100%; }
+
+      /* Rates strip */
+      .rates {
+        margin-top: 16px; border: 1px dashed var(--line); border-radius: var(--radius);
+        padding: 18px 22px; display: flex; flex-wrap: wrap; gap: 10px 34px; align-items: baseline;
+        background: var(--bg-raise);
+      }
+      .rates .rt { font-weight: 800; }
+      .rates .rv { font-family: "IBM Plex Mono", monospace; font-weight: 600; }
+      .rates .rn { color: var(--ink-soft); font-size: .9rem; width: 100%; }
+
+      /* Bundle */
+      .bundle {
+        background: var(--asphalt); color: var(--asphalt-ink); border-radius: var(--radius);
+        padding: 30px 28px; display: grid; grid-template-columns: 1.2fr .8fr; gap: 24px; align-items: center;
+      }
+      @media (max-width: 720px) { .bundle { grid-template-columns: 1fr; } }
+      .bundle h2 { color: var(--asphalt-ink); margin-bottom: 8px; }
+      .bundle p { color: var(--asphalt-soft); margin: 0 0 16px; max-width: 46ch; }
+      .bundle p strong { color: var(--asphalt-ink); }
+      .bundle .btn-ghost { background: transparent; border-color: rgba(255,255,255,.4); color: var(--asphalt-ink); }
+      .bundle .btn-ghost:hover { border-color: #fff; }
+      .code-box {
+        background: rgba(255,255,255,.06); border: 1px dashed rgba(255,255,255,.35);
+        border-radius: 10px; padding: 18px; text-align: center;
+      }
+      .code-box .code { font-family: "IBM Plex Mono", monospace; font-size: 1.6rem; font-weight: 600; letter-spacing: .12em; display: block; margin-bottom: 12px; }
+      .code-box button {
+        background: var(--accent); color: #fff; border: none; font: inherit; font-weight: 700;
+        padding: 10px 20px; border-radius: 8px; cursor: pointer; min-height: 44px; width: 100%;
+      }
+      .code-box .hint { display: block; margin-top: 10px; font-size: .82rem; color: var(--asphalt-soft); min-height: 1.2em; }
+
+      /* Trust */
+      .trust { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+      @media (max-width: 720px) { .trust { grid-template-columns: 1fr; } }
+      .trust .t { padding: 22px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-raise); }
+      .trust h3 { margin: 0 0 8px; font-size: 1.05rem; font-weight: 800; }
+      .trust p { margin: 0; color: var(--ink-soft); font-size: .95rem; }
+
+      /* FAQ */
+      .faq details { border: 1px solid var(--line); border-radius: 10px; background: var(--bg-raise); margin-bottom: 10px; }
+      .faq summary { cursor: pointer; font-weight: 700; padding: 16px 18px; min-height: 48px; display: flex; align-items: center; }
+      .faq details p { margin: 0; padding: 0 18px 18px; color: var(--ink-soft); }
+
+      /* Final CTA + footer */
+      .final { text-align: center; padding: 64px 0 8px; }
+      .final h2 { max-width: 24ch; margin-left: auto; margin-right: auto; }
+      .final p { color: var(--ink-soft); margin: 0 auto 24px; max-width: 52ch; }
+      .final .alt { margin-top: 16px; font-size: .95rem; }
+      .final .alt a { font-weight: 700; color: var(--accent); }
+      footer { margin-top: 64px; border-top: 1px solid var(--line); padding: 26px 0 40px; }
+      .foot { display: flex; flex-wrap: wrap; gap: 14px 28px; justify-content: space-between; align-items: center; font-size: .9rem; color: var(--ink-soft); }
+      .foot nav { display: flex; flex-wrap: wrap; gap: 4px 22px; }
+      .foot a { text-decoration: none; font-weight: 600; color: var(--ink); padding: 8px 0; display: inline-block; }
+      .foot a:hover { color: var(--accent); }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+
+      <div class="topbar">
+        <div class="lang-toggle" role="group" aria-label="Langue / Language">
+          <button type="button" data-lang="fr" aria-pressed="true">FR</button>
+          <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+      </div>
+
+      <!-- ============ HERO ============ -->
+      <div class="hero">
+        <span class="audience" data-fr="Livreurs &amp; travailleurs autonomes · Canada" data-en="Delivery drivers &amp; self-employed · Canada">Livreurs &amp; travailleurs autonomes · Canada</span>
+        <h1><span data-fr="Ton registre de km, " data-en="Your mileage log, ">Ton registre de km, </span><span class="hl" data-fr="prêt pour ton comptable." data-en="ready for your accountant.">prêt pour ton comptable.</span></h1>
+        <p class="lede">
+          <span data-fr="30 secondes par trajet. CarnetKM calcule ta " data-en="30 seconds per trip. CarnetKM works out your ">30 secondes par trajet. CarnetKM calcule ta </span><strong data-fr="portion affaires" data-en="business-use percentage">portion affaires</strong><span data-fr=" et prépare ton dossier impôt " data-en=" and builds your tax file for the "> et prépare ton dossier impôt </span><strong>T2125</strong><span data-fr=" et " data-en=" and "> et </span><strong>TP-80</strong><span data-fr=" ligne par ligne. " data-en=", line by line. "> ligne par ligne. </span><strong data-fr="Sans GPS" data-en="No GPS">Sans GPS</strong><span data-fr=" : tes données restent sur ton téléphone et dans ton Google Drive — aucun compte, aucun serveur CarnetKM." data-en=": your data stays on your phone and in your Google Drive — no account, no CarnetKM server."> : tes données restent sur ton téléphone et dans ton Google Drive — aucun compte, aucun serveur CarnetKM.</span>
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://sharplaughs.gumroad.com/l/jutmvh" data-fr="Essayer Pro — 7 jours gratuits" data-en="Try Pro — 7 days free">Essayer Pro — 7 jours gratuits</a>
+          <a class="btn btn-ghost" href="#tarifs" data-fr="Comparer Gratuit et Pro" data-en="Compare Free and Pro">Comparer Gratuit et Pro</a>
+        </div>
+        <p class="price-line">
+          <span data-fr="Pro : " data-en="Pro: ">Pro : </span><span class="mono" data-fr="4,99 $ CA/mois" data-en="$4.99 CAD/month">4,99 $ CA/mois</span><span data-fr=" · 7 jours gratuits · facturé par Gumroad · annulable à tout moment. Version gratuite : 12 trajets par mois." data-en=" · 7 days free · billed by Gumroad · cancel anytime. Free plan: 12 trips per month."> · 7 jours gratuits · facturé par Gumroad · annulable à tout moment. Version gratuite : 12 trajets par mois.</span>
+        </p>
+
+        <div class="odo">
+          <div class="cell"><div class="num">30 s</div><div class="lbl" data-fr="par trajet à saisir" data-en="per trip to log">par trajet à saisir</div></div>
+          <div class="cell"><div class="num">T2125 · 9281</div><div class="lbl" data-fr="ligne fédérale, prête" data-en="federal line, ready">ligne fédérale, prête</div></div>
+          <div class="cell"><div class="num">TP-80 · 220</div><div class="lbl" data-fr="ligne Québec, prête" data-en="Quebec line, ready">ligne Québec, prête</div></div>
+          <div class="cell"><div class="num">0 GPS</div><div class="lbl" data-fr="aucun suivi de position" data-en="no location tracking">aucun suivi de position</div></div>
+        </div>
+      </div>
+
+      <!-- ============ EXEMPLE DE SOMMAIRE ============ -->
+      <section aria-labelledby="exemple-titre">
+        <h2 id="exemple-titre" data-fr="Voilà ce que ton comptable reçoit" data-en="Here is what your accountant gets">Voilà ce que ton comptable reçoit</h2>
+        <p class="sec-sub" data-fr="Un sommaire clair : kilomètres, dépenses et portion affaires — les chiffres qui alimentent directement tes formulaires." data-en="A clear summary: kilometres, expenses and business-use percentage — the numbers that feed straight into your forms.">Un sommaire clair : kilomètres, dépenses et portion affaires — les chiffres qui alimentent directement tes formulaires.</p>
+
+        <div class="example-card">
+          <div class="example-head">
+            <span class="title" data-fr="Sommaire mensuel — novembre" data-en="Monthly summary — November">Sommaire mensuel — novembre</span>
+            <span class="tag-exemple" data-fr="Exemple" data-en="Example">Exemple</span>
+          </div>
+          <div class="example-grid">
+            <div>
+              <div class="ex-rows">
+                <div class="ex-row"><span class="k" data-fr="Trajets enregistrés" data-en="Trips logged">Trajets enregistrés</span><span class="v">186</span></div>
+                <div class="ex-row"><span class="k" data-fr="Kilomètres — affaires" data-en="Kilometres — business">Kilomètres — affaires</span><span class="v">3 412 km</span></div>
+                <div class="ex-row"><span class="k" data-fr="Kilomètres — total" data-en="Kilometres — total">Kilomètres — total</span><span class="v">3 689 km</span></div>
+                <div class="ex-row"><span class="k" data-fr="Dépenses d'auto (essence, entretien…)" data-en="Car expenses (fuel, maintenance…)">Dépenses d'auto (essence, entretien…)</span><span class="v">512,40 $</span></div>
+                <div class="ex-row total"><span class="k" data-fr="Montant déductible (portion affaires)" data-en="Deductible amount (business portion)">Montant déductible (portion affaires)</span><span class="v">473,92 $</span></div>
+              </div>
+              <p class="example-note" data-fr="Chiffres fictifs montrés à titre d'exemple — ton sommaire se remplit avec tes vrais trajets." data-en="Made-up figures shown as an example — your summary fills in with your real trips.">Chiffres fictifs montrés à titre d'exemple — ton sommaire se remplit avec tes vrais trajets.</p>
+            </div>
+            <div class="ex-side">
+              <div class="big">92,49 %</div>
+              <p><strong data-fr="Portion affaires" data-en="Business-use percentage">Portion affaires</strong><span data-fr=" calculée automatiquement à partir de tes kilomètres — c'est ce pourcentage qui s'applique à tes dépenses sur le T2125 et le TP-80." data-en=" calculated automatically from your kilometres — this is the percentage applied to your expenses on the T2125 and TP-80."> calculée automatiquement à partir de tes kilomètres — c'est ce pourcentage qui s'applique à tes dépenses sur le T2125 et le TP-80.</span></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ COMMENT ÇA MARCHE ============ -->
+      <section aria-labelledby="etapes-titre">
+        <h2 id="etapes-titre" data-fr="Comment ça marche" data-en="How it works">Comment ça marche</h2>
+        <p class="sec-sub" data-fr="Pensé pour être rempli entre deux livraisons, pas le soir devant un tableur." data-en="Built to be filled in between two deliveries, not at night in front of a spreadsheet.">Pensé pour être rempli entre deux livraisons, pas le soir devant un tableur.</p>
+        <div class="steps">
+          <div class="step">
+            <span class="n">01</span>
+            <h3 data-fr="Note ton trajet" data-en="Log your trip">Note ton trajet</h3>
+            <p data-fr="Départ, arrivée, kilomètres. Quelques secondes dans l'app, directement sur ton téléphone — en français ou en anglais." data-en="Start, destination, kilometres. A few seconds in the app, right on your phone — in French or English.">Départ, arrivée, kilomètres. Quelques secondes dans l'app, directement sur ton téléphone — en français ou en anglais.</p>
+          </div>
+          <div class="step">
+            <span class="n">02</span>
+            <h3 data-fr="Ajoute tes dépenses" data-en="Add your expenses">Ajoute tes dépenses</h3>
+            <p data-fr="Essence, entretien, assurance, immatriculation : chaque dépense d'auto est classée au bon endroit, sans limite de nombre." data-en="Fuel, maintenance, insurance, registration: every car expense is filed in the right place, with no limit on how many.">Essence, entretien, assurance, immatriculation : chaque dépense d'auto est classée au bon endroit, sans limite de nombre.</p>
+          </div>
+          <div class="step">
+            <span class="n">03</span>
+            <h3 data-fr="Sors ton dossier impôt" data-en="Pull your tax file">Sors ton dossier impôt</h3>
+            <p data-fr="Avec Pro, ton dossier impôt donne le T2125 (ligne 9281) et le TP-80 (ligne 220) ligne par ligne, avec tes reçus PDF — prêt à remettre à ton comptable." data-en="With Pro, your tax file gives you the T2125 (line 9281) and TP-80 (line 220) line by line, with your PDF receipts — ready to hand to your accountant.">Avec Pro, ton dossier impôt donne le T2125 (ligne 9281) et le TP-80 (ligne 220) ligne par ligne, avec tes reçus PDF — prêt à remettre à ton comptable.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ TARIFS ============ -->
+      <section id="tarifs" aria-labelledby="tarifs-titre">
+        <h2 id="tarifs-titre" data-fr="Gratuit vs Pro" data-en="Free vs Pro">Gratuit vs Pro</h2>
+        <p class="sec-sub" data-fr="Le prix, tout de suite — et exactement ce que chaque version inclut." data-en="The price, up front — and exactly what each plan includes.">Le prix, tout de suite — et exactement ce que chaque version inclut.</p>
+
+        <div class="billing" role="group" aria-label="Période de facturation Pro / Pro billing period">
+          <button type="button" data-period="mensuel" aria-pressed="true" data-fr="Mensuel" data-en="Monthly">Mensuel</button>
+          <button type="button" data-period="semestriel" aria-pressed="false" data-fr="6 mois" data-en="6 months">6 mois</button>
+          <button type="button" data-period="annuel" aria-pressed="false" data-fr="Annuel" data-en="Yearly">Annuel</button>
+        </div>
+
+        <div class="price-cards">
+          <div class="pcard">
+            <h3 data-fr="Gratuit" data-en="Free">Gratuit</h3>
+            <p class="who" data-fr="Pour commencer ton registre sans payer." data-en="Start your log without paying.">Pour commencer ton registre sans payer.</p>
+            <div class="amount">0 $</div>
+            <p class="per" data-fr="pour toujours" data-en="forever">pour toujours</p>
+            <ul>
+              <li data-fr="12 trajets par mois" data-en="12 trips per month">12 trajets par mois</li>
+              <li data-fr="Dépenses illimitées" data-en="Unlimited expenses">Dépenses illimitées</li>
+              <li data-fr="Sommaire à l'écran" data-en="On-screen summary">Sommaire à l'écran</li>
+              <li data-fr="Sauvegarde manuelle CSV / JSON" data-en="Manual CSV / JSON backup">Sauvegarde manuelle CSV / JSON</li>
+              <li class="off" data-fr="Dossier impôt T2125 / TP-80 ligne par ligne" data-en="Line-by-line T2125 / TP-80 tax file">Dossier impôt T2125 / TP-80 ligne par ligne</li>
+              <li class="off" data-fr="Sauvegarde automatique Google Drive" data-en="Automatic Google Drive backup">Sauvegarde automatique Google Drive</li>
+            </ul>
+            <a class="btn btn-ghost" href="https://carnetkm.sharplaughs.com" data-fr="Ouvrir l'app gratuite" data-en="Open the free app">Ouvrir l'app gratuite</a>
+          </div>
+
+          <div class="pcard pro">
+            <h3>Pro</h3>
+            <p class="who" data-fr="Pour les livreurs et autonomes à temps plein." data-en="For full-time drivers and self-employed workers.">Pour les livreurs et autonomes à temps plein.</p>
+            <div class="amount" id="pro-amount">4,99 $</div>
+            <p class="per" id="pro-per">CA par mois · 7 jours gratuits pour commencer</p>
+            <ul>
+              <li data-fr="Trajets illimités" data-en="Unlimited trips">Trajets illimités</li>
+              <li data-fr="Dossier impôt T2125 (ligne 9281) et TP-80 (ligne 220), ligne par ligne" data-en="Tax file: T2125 (line 9281) and TP-80 (line 220), line by line">Dossier impôt T2125 (ligne 9281) et TP-80 (ligne 220), ligne par ligne</li>
+              <li data-fr="Sauvegarde automatique dans ton Google Drive" data-en="Automatic backup to your Google Drive">Sauvegarde automatique dans ton Google Drive</li>
+              <li data-fr="Reçus PDF" data-en="PDF receipts">Reçus PDF</li>
+              <li data-fr="Facturé par Gumroad, annulable à tout moment" data-en="Billed by Gumroad, cancel anytime">Facturé par Gumroad, annulable à tout moment</li>
+            </ul>
+            <a class="btn btn-primary" href="https://sharplaughs.gumroad.com/l/jutmvh" data-fr="Passer à Pro — 7 jours gratuits" data-en="Go Pro — 7 days free">Passer à Pro — 7 jours gratuits</a>
+          </div>
+        </div>
+
+        <div class="rates">
+          <span class="rt" data-fr="Taux 2026" data-en="2026 rates">Taux 2026</span>
+          <span><span class="rv">0,70 $/km</span> <span data-fr="premiers 5 000 km" data-en="first 5,000 km">premiers 5 000 km</span></span>
+          <span><span class="rv">0,64 $/km</span> <span data-fr="au-delà" data-en="after that">au-delà</span></span>
+          <span class="rn" data-fr="Taux par kilomètre utilisés pour le calcul de la déduction automobile — CarnetKM les applique à ton registre." data-en="Per-kilometre rates used for the automobile deduction — CarnetKM applies them to your log.">Taux par kilomètre utilisés pour le calcul de la déduction automobile — CarnetKM les applique à ton registre.</span>
+        </div>
+      </section>
+
+      <!-- ============ OFFRE DUO / TRIO ============ -->
+      <section aria-labelledby="bundle-titre">
+        <div class="bundle">
+          <div>
+            <h2 id="bundle-titre" data-fr="Tu as un Duo ou un Trio livreur SL Road ?" data-en="Got an SL Road driver Duo or Trio?">Tu as un Duo ou un Trio livreur SL Road ?</h2>
+            <p><span data-fr="Ton achat inclut " data-en="Your purchase includes ">Ton achat inclut </span><strong data-fr="3 mois de CarnetKM Pro offerts" data-en="3 months of CarnetKM Pro free">3 mois de CarnetKM Pro offerts</strong><span data-fr=". Applique le code ci-contre sur l'offre groupée Gumroad (le prix de 14,95 $ CA tombe à 0 $), puis colle la clé reçue dans l'onglet Pro de l'app." data-en=". Apply the code on the Gumroad bundle offer (the $14.95 CAD price drops to $0), then paste the key you receive into the Pro tab of the app.">. Applique le code ci-contre sur l'offre groupée Gumroad (le prix de 14,95 $ CA tombe à 0 $), puis colle la clé reçue dans l'onglet Pro de l'app.</span></p>
+            <a class="btn btn-ghost" href="https://sharplaughs.gumroad.com/l/tiaqnu" data-fr="Voir l'offre groupée sur Gumroad" data-en="See the bundle offer on Gumroad">Voir l'offre groupée sur Gumroad</a>
+          </div>
+          <div class="code-box">
+            <span class="code">BUNDLE3M</span>
+            <button type="button" id="copy-code" data-fr="Copier le code" data-en="Copy the code">Copier le code</button>
+            <span class="hint" id="copy-hint" aria-live="polite"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ CONFIANCE ============ -->
+      <section aria-labelledby="confiance-titre">
+        <h2 id="confiance-titre" data-fr="Tes données restent les tiennes" data-en="Your data stays yours">Tes données restent les tiennes</h2>
+        <p class="sec-sub" data-fr="Un registre fiscal, ce sont des données sensibles. CarnetKM est construit pour n'en garder aucune de son côté." data-en="A tax log is sensitive data. CarnetKM is built to keep none of it on its side.">Un registre fiscal, ce sont des données sensibles. CarnetKM est construit pour n'en garder aucune de son côté.</p>
+        <div class="trust">
+          <div class="t">
+            <h3 data-fr="Aucun suivi GPS" data-en="No GPS tracking">Aucun suivi GPS</h3>
+            <p data-fr="Pas de suivi de position en arrière-plan. Tu saisis tes kilomètres toi-même — rien n'est enregistré à ton insu." data-en="No background location tracking. You enter your kilometres yourself — nothing is recorded without your knowledge.">Pas de suivi de position en arrière-plan. Tu saisis tes kilomètres toi-même — rien n'est enregistré à ton insu.</p>
+          </div>
+          <div class="t">
+            <h3 data-fr="Aucun compte, aucun serveur" data-en="No account, no server">Aucun compte, aucun serveur</h3>
+            <p data-fr="Tes données vivent sur ton téléphone et dans ton propre Google Drive. Il n'y a pas de compte CarnetKM ni de serveur qui les accumule." data-en="Your data lives on your phone and in your own Google Drive. There is no CarnetKM account and no server collecting it.">Tes données vivent sur ton téléphone et dans ton propre Google Drive. Il n'y a pas de compte CarnetKM ni de serveur qui les accumule.</p>
+          </div>
+          <div class="t">
+            <h3 data-fr="Pensé pour le Canada" data-en="Built for Canada">Pensé pour le Canada</h3>
+            <p data-fr="T2125 (fédéral) et TP-80 (Québec), prix en dollars canadiens, interface en français et en anglais." data-en="T2125 (federal) and TP-80 (Quebec), prices in Canadian dollars, interface in French and English.">T2125 (fédéral) et TP-80 (Québec), prix en dollars canadiens, interface en français et en anglais.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ FAQ ============ -->
+      <section aria-labelledby="faq-titre">
+        <h2 id="faq-titre" data-fr="Questions fréquentes" data-en="Frequently asked questions">Questions fréquentes</h2>
+        <p class="sec-sub"></p>
+        <div class="faq">
+          <details>
+            <summary data-fr="Est-ce que CarnetKM remplace mon comptable ?" data-en="Does CarnetKM replace my accountant?">Est-ce que CarnetKM remplace mon comptable ?</summary>
+            <p data-fr="Non. CarnetKM tient ton registre, calcule ta portion affaires et prépare ton dossier impôt T2125 (ligne 9281) et TP-80 (ligne 220) ligne par ligne. Ton comptable garde le dernier mot — mais il reçoit des chiffres propres au lieu d'un cahier à déchiffrer." data-en="No. CarnetKM keeps your log, calculates your business-use percentage and prepares your T2125 (line 9281) and TP-80 (line 220) tax file line by line. Your accountant still has the final say — but they get clean numbers instead of a notebook to decipher.">Non. CarnetKM tient ton registre, calcule ta portion affaires et prépare ton dossier impôt T2125 (ligne 9281) et TP-80 (ligne 220) ligne par ligne. Ton comptable garde le dernier mot — mais il reçoit des chiffres propres au lieu d'un cahier à déchiffrer.</p>
+          </details>
+          <details>
+            <summary data-fr="Comment fonctionne l'essai gratuit de Pro ?" data-en="How does the Pro free trial work?">Comment fonctionne l'essai gratuit de Pro ?</summary>
+            <p data-fr="L'abonnement Pro, facturé par Gumroad, commence par 7 jours gratuits. Tu peux annuler à tout moment, avant ou après la fin de l'essai." data-en="The Pro subscription, billed by Gumroad, starts with 7 free days. You can cancel anytime, before or after the trial ends.">L'abonnement Pro, facturé par Gumroad, commence par 7 jours gratuits. Tu peux annuler à tout moment, avant ou après la fin de l'essai.</p>
+          </details>
+          <details>
+            <summary data-fr="Comment mes données sont-elles sauvegardées ?" data-en="How is my data backed up?">Comment mes données sont-elles sauvegardées ?</summary>
+            <p data-fr="En version gratuite, tu exportes ta sauvegarde manuellement en CSV ou JSON. Avec Pro, la sauvegarde se fait automatiquement dans ton propre Google Drive. Dans les deux cas, tes données restent sur ton téléphone et chez toi — jamais sur un serveur CarnetKM." data-en="On the free plan, you export your backup manually as CSV or JSON. With Pro, backup happens automatically to your own Google Drive. Either way, your data stays on your phone and with you — never on a CarnetKM server.">En version gratuite, tu exportes ta sauvegarde manuellement en CSV ou JSON. Avec Pro, la sauvegarde se fait automatiquement dans ton propre Google Drive. Dans les deux cas, tes données restent sur ton téléphone et chez toi — jamais sur un serveur CarnetKM.</p>
+          </details>
+          <details>
+            <summary data-fr="Je fais moins de 12 trajets par mois. Pro vaut-il le coup ?" data-en="I do fewer than 12 trips a month. Is Pro worth it?">Je fais moins de 12 trajets par mois. Pro vaut-il le coup ?</summary>
+            <p data-fr="La version gratuite couvre 12 trajets par mois et des dépenses illimitées. Pro devient intéressant quand tu dépasses cette limite ou que tu veux le dossier impôt ligne par ligne, la sauvegarde automatique et les reçus PDF." data-en="The free plan covers 12 trips per month and unlimited expenses. Pro becomes worthwhile when you go past that limit or want the line-by-line tax file, automatic backup and PDF receipts.">La version gratuite couvre 12 trajets par mois et des dépenses illimitées. Pro devient intéressant quand tu dépasses cette limite ou que tu veux le dossier impôt ligne par ligne, la sauvegarde automatique et les reçus PDF.</p>
+          </details>
+          <details>
+            <summary data-fr="Quels taux par kilomètre sont utilisés ?" data-en="Which per-kilometre rates are used?">Quels taux par kilomètre sont utilisés ?</summary>
+            <p data-fr="Les taux 2026 : 0,70 $/km pour les premiers 5 000 km et 0,64 $/km au-delà. CarnetKM les applique automatiquement à ton registre." data-en="The 2026 rates: $0.70/km for the first 5,000 km and $0.64/km after that. CarnetKM applies them automatically to your log.">Les taux 2026 : 0,70 $/km pour les premiers 5 000 km et 0,64 $/km au-delà. CarnetKM les applique automatiquement à ton registre.</p>
+          </details>
+        </div>
+      </section>
+
+      <!-- ============ CTA FINAL ============ -->
+      <div class="final">
+        <h2 data-fr="Commence ton registre aujourd'hui — le prochain trajet compte." data-en="Start your log today — the next trip counts.">Commence ton registre aujourd'hui — le prochain trajet compte.</h2>
+        <p data-fr="Pro à 4,99 $ CA/mois avec 7 jours gratuits, facturé par Gumroad, annulable à tout moment." data-en="Pro at $4.99 CAD/month with 7 days free, billed by Gumroad, cancel anytime.">Pro à 4,99 $ CA/mois avec 7 jours gratuits, facturé par Gumroad, annulable à tout moment.</p>
+        <a class="btn btn-primary" href="https://sharplaughs.gumroad.com/l/jutmvh" data-fr="Essayer Pro — 7 jours gratuits" data-en="Try Pro — 7 days free">Essayer Pro — 7 jours gratuits</a>
+        <p class="alt"><span data-fr="Tu préfères commencer sans payer ? " data-en="Rather start without paying? ">Tu préfères commencer sans payer ? </span><a href="https://carnetkm.sharplaughs.com" data-fr="Ouvre la version gratuite (12 trajets/mois)" data-en="Open the free plan (12 trips/month)">Ouvre la version gratuite (12 trajets/mois)</a></p>
+      </div>
+
+    </main>
+
+    <footer>
+      <div class="wrap foot">
+        <span>CarnetKM — <span data-fr="un produit" data-en="a product by">un produit</span> <strong>SharpLaughs</strong></span>
+        <nav>
+          <a href="https://sharplaughs.gumroad.com/l/jutmvh" data-fr="CarnetKM Pro sur Gumroad" data-en="CarnetKM Pro on Gumroad">CarnetKM Pro sur Gumroad</a>
+          <a href="#tarifs" data-fr="Tarifs" data-en="Pricing">Tarifs</a>
+          <a href="https://sharplaughs.gumroad.com/l/tiaqnu" data-fr="Offre 3 mois Duo/Trio" data-en="Duo/Trio 3-month offer">Offre 3 mois Duo/Trio</a>
+          <a href="https://carnetkm.sharplaughs.com" data-fr="L'application" data-en="The app">L'application</a>
+        </nav>
+      </div>
+    </footer>
+
+    <script>
+      (function () {
+        var lang = "fr";
+
+        // --- Prices per period and language ---
+        var prices = {
+          mensuel: {
+            amount: { fr: "4,99 $", en: "$4.99" },
+            per: {
+              fr: "CA par mois · 7 jours gratuits pour commencer",
+              en: "CAD per month · 7-day free trial to start"
+            }
+          },
+          semestriel: {
+            amount: { fr: "26,99 $", en: "$26.99" },
+            per: {
+              fr: "CA par 6 mois · soit 4,50 $/mois",
+              en: "CAD per 6 months · that's $4.50/month"
+            }
+          },
+          annuel: {
+            amount: { fr: "49,99 $", en: "$49.99" },
+            per: {
+              fr: "CA par année · 2 mois gratuits",
+              en: "CAD per year · 2 months free"
+            }
+          }
+        };
+        var period = "mensuel";
+        var amountEl = document.getElementById("pro-amount");
+        var perEl = document.getElementById("pro-per");
+        function renderPrice() {
+          amountEl.textContent = prices[period].amount[lang];
+          perEl.textContent = prices[period].per[lang];
+        }
+        var billButtons = document.querySelectorAll(".billing button");
+        billButtons.forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            billButtons.forEach(function (b) { b.setAttribute("aria-pressed", "false"); });
+            btn.setAttribute("aria-pressed", "true");
+            period = btn.getAttribute("data-period");
+            renderPrice();
+          });
+        });
+
+        // --- Language toggle ---
+        var langButtons = document.querySelectorAll(".lang-toggle button");
+        function setLang(next) {
+          lang = next;
+          document.documentElement.lang = (next === "en") ? "en-CA" : "fr-CA";
+          document.querySelectorAll("[data-fr]").forEach(function (el) {
+            var txt = el.getAttribute(next === "en" ? "data-en" : "data-fr");
+            if (txt !== null) { el.innerHTML = txt; }
+          });
+          langButtons.forEach(function (b) {
+            b.setAttribute("aria-pressed", b.getAttribute("data-lang") === next ? "true" : "false");
+          });
+          renderPrice();
+          var hint = document.getElementById("copy-hint");
+          if (hint) { hint.textContent = ""; }
+        }
+        langButtons.forEach(function (btn) {
+          btn.addEventListener("click", function () { setLang(btn.getAttribute("data-lang")); });
+        });
+
+        // --- Copy bundle code ---
+        var copyBtn = document.getElementById("copy-code");
+        var hint = document.getElementById("copy-hint");
+        copyBtn.addEventListener("click", function () {
+          var code = "BUNDLE3M";
+          function done(ok) {
+            hint.textContent = ok
+              ? (lang === "en" ? "Code copied — paste it on Gumroad." : "Code copié — colle-le sur Gumroad.")
+              : (lang === "en" ? "Code: BUNDLE3M (type it on Gumroad)" : "Code : BUNDLE3M (à taper sur Gumroad)");
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(code).then(function () { done(true); }, function () { done(false); });
+          } else {
+            var ta = document.createElement("textarea");
+            ta.value = code; ta.style.position = "fixed"; ta.style.opacity = "0";
+            document.body.appendChild(ta); ta.select();
+            try { done(document.execCommand("copy")); } catch (e) { done(false); }
+            document.body.removeChild(ta);
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>
