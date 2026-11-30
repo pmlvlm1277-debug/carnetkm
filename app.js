@@ -12,7 +12,7 @@ const CONFIG = {
   trialProductId: "I8J8z95Rh2C1NEKmF2uRag==",   // CarnetKM Pro – 3 mois offerts (sharplaughs.gumroad.com/l/tiaqnu)
   trialDays: 90,
   // Sauvegarde Google Drive (Pro) : ID client OAuth « Application Web » de Google Cloud. Vide = fonction affichée « bientôt ».
-  googleClientId: ""
+  googleClientId: "441558243218-510r99f0h6trs9bd7t2nmjc08t7fafcb.apps.googleusercontent.com"
 };
 
 /* ---------- i18n ---------- */
