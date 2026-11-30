@@ -4,7 +4,7 @@
 const CONFIG = {
   gumroadProductId: "DHMf78a9yPLxm2vB_mFe_w==",   // ID du produit Gumroad (onglet « Content » ou « Advanced » du produit)
   gumroadUrl: "https://sharplaughs.gumroad.com/l/jutmvh",         // lien d'achat, ex. https://sharplaughs.gumroad.com/l/carnetkm
-  priceUsd: 3.49,                                  // prix réel de l'abonnement sur Gumroad (facturé en dollars US)
+  priceCad: 4.99,                                  // prix réel de l'abonnement sur Gumroad (facturé en dollars canadiens)
   fxUrl: "https://api.frankfurter.dev/v1/latest?base=USD&symbols=CAD",   // taux de la Banque centrale européenne, mis à jour chaque jour ouvrable
   fxDefault: 1.42,                                 // taux de secours si le service ne répond pas
   freeTripsPerMonth: 12,
@@ -43,7 +43,7 @@ fr:{
  pro_h:"Gratuit ou Pro", free_t:"Gratuit", per_month:"par mois",
  free_list:["{n} trajets par mois","Dépenses illimitées","Sommaire de l'année à l'écran","Sauvegarde manuelle dans un fichier"],
  pro_list:["Sauvegarde automatique dans ton Google Drive : téléphone perdu, registre intact","Dossier impôt : les montants ligne par ligne pour le T2125 et le TP-80","Trajets illimités","Registre PDF avec photos des reçus pour ton comptable","Export CSV","Trajets fréquents en un clic et TPS/TVQ détaillées"],
- fx_day:"≈ {c} au taux du {d}", fx_approx:"≈ {c} (taux approximatif)", fx_note:"Gumroad facture en dollars américains. Ta banque fait la conversion et peut ajouter des frais.",
+ fx_day:"≈ {c} au taux du {d}", fx_approx:"≈ {c} (taux approximatif)", fx_note:"Facturé chaque mois par Gumroad, en dollars canadiens. Annule quand tu veux.",
  buy:"S'abonner à Pro", launch:"Accès de lancement : toutes les fonctions Pro sont ouvertes pendant que l'abonnement se met en place.", pro_on:"Pro est actif sur cet appareil. Merci!", pro_off:"Tu utilises la version gratuite.",
  lic_h:"Tu es déjà abonné?", lic_l:"Clé de licence reçue par courriel", lic_b:"Activer Pro", lic_checking:"Vérification…", lic_ok:"Pro est activé.", lic_bad:"Cette clé n'est pas valide pour CarnetKM.", lic_ended:"Cet abonnement est terminé. Réabonne-toi pour réactiver Pro.", lic_trial_on:"Pro est actif jusqu'au {d} : tes 3 mois offerts avec ton bundle.", lic_trial_over:"Tes 3 mois offerts sont terminés. Abonne-toi pour garder Pro.", lic_trial_keep:"Pour garder Pro après cette date, abonne-toi :",
  lic_net:"Impossible de joindre le serveur de licences. Vérifie ta connexion et réessaie.", lic_empty:"Colle ta clé de licence.", lic_remove:"Retirer la clé de cet appareil",
@@ -108,7 +108,7 @@ en:{
  pro_h:"Free or Pro", free_t:"Free", per_month:"per month",
  free_list:["{n} trips per month","Unlimited expenses","Year summary on screen","Manual backup to a file"],
  pro_list:["Automatic backup to your Google Drive: lose your phone, keep your logbook","Tax package: line-by-line amounts for the T2125 and TP-80","Unlimited trips","PDF logbook with receipt photos for your accountant","CSV export","One-tap frequent trips and detailed GST/QST"],
- fx_day:"≈ {c} at the {d} rate", fx_approx:"≈ {c} (approximate rate)", fx_note:"Gumroad bills in US dollars. Your bank does the conversion and may add a fee.",
+ fx_day:"≈ {c} at the {d} rate", fx_approx:"≈ {c} (approximate rate)", fx_note:"Billed monthly by Gumroad, in Canadian dollars. Cancel anytime.",
  buy:"Subscribe to Pro", launch:"Launch access: every Pro feature is open while the subscription is being set up.", pro_on:"Pro is active on this device. Thank you!", pro_off:"You're on the free version.",
  lic_h:"Already subscribed?", lic_l:"Licence key from your email receipt", lic_b:"Activate Pro", lic_checking:"Checking…", lic_ok:"Pro is activated.", lic_bad:"This key isn't valid for CarnetKM.", lic_ended:"This subscription has ended. Subscribe again to reactivate Pro.", lic_trial_on:"Pro is active until {d}: your 3 free months with your bundle.", lic_trial_over:"Your 3 free months are over. Subscribe to keep Pro.", lic_trial_keep:"To keep Pro after that date, subscribe:",
  lic_net:"Can't reach the licence server. Check your connection and try again.", lic_empty:"Paste your licence key.", lic_remove:"Remove the key from this device",
@@ -577,12 +577,8 @@ function renderPro(){
 const FX_KEY = "carnetkm.fx";
 function fxCached(){ try{ const o = JSON.parse(localStorage.getItem(FX_KEY)||"null"); if(o && typeof o.rate==="number" && o.rate>1 && o.rate<2 && okDate(o.date)) return o; }catch(e){} return null; }
 function renderPrice(){
-  const usd = S.lang==="fr" ? new Intl.NumberFormat("fr-CA",{minimumFractionDigits:2,maximumFractionDigits:2}).format(CONFIG.priceUsd)+" $ US" : "US$"+CONFIG.priceUsd.toFixed(2);
-  $("proPrice").textContent = usd;
-  const fx = fxCached(), cad = CONFIG.priceUsd * (fx ? fx.rate : CONFIG.fxDefault);
-  const c = S.lang==="fr" ? new Intl.NumberFormat("fr-CA",{minimumFractionDigits:2,maximumFractionDigits:2}).format(cad)+" $ CA" : "CA$"+cad.toFixed(2);
-  const d = fx ? (()=>{ const [y,m,dd] = fx.date.split("-"); return new Date(+y,+m-1,+dd).toLocaleDateString(loc(),{day:"numeric",month:"short",year:"numeric"}); })() : "";
-  $("proCad").textContent = fx ? t("fx_day",{c,d}) : t("fx_approx",{c});
+  $("proPrice").textContent = S.lang==="fr" ? new Intl.NumberFormat("fr-CA",{minimumFractionDigits:2,maximumFractionDigits:2}).format(CONFIG.priceCad)+" $ CA" : "CA$"+CONFIG.priceCad.toFixed(2);
+  $("proCad").textContent = "";
   $("proFxNote").textContent = t("fx_note");
 }
 async function refreshFx(){
@@ -966,7 +962,7 @@ function init(){
   });
   document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="visible" && cloud.on && cloudReady() && tokGet()) cloudSync(); });
   if(cloud.on && cloudReady() && tokGet()) cloudSync();
-  recheck(); refreshFx();
+  recheck();
   rcLoadKeys().then(()=>{ renderExp(); });
   if("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
