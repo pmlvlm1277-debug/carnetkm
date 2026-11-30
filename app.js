@@ -43,8 +43,8 @@ fr:{
  pro_h:"Gratuit ou Pro", free_t:"Gratuit", per_month:"par mois",
  free_list:["{n} trajets par mois","Dépenses illimitées","Sommaire de l'année à l'écran","Sauvegarde manuelle dans un fichier"],
  pro_list:["Sauvegarde automatique dans ton Google Drive : téléphone perdu, registre intact","Dossier impôt : les montants ligne par ligne pour le T2125 et le TP-80","Trajets illimités","Registre PDF avec photos des reçus pour ton comptable","Export CSV","Trajets fréquents en un clic et TPS/TVQ détaillées"],
- fx_day:"≈ {c} au taux du {d}", fx_approx:"≈ {c} (taux approximatif)", fx_note:"Facturé chaque mois par Gumroad, en dollars canadiens. Annule quand tu veux.",
- buy:"S'abonner à Pro", launch:"Accès de lancement : toutes les fonctions Pro sont ouvertes pendant que l'abonnement se met en place.", pro_on:"Pro est actif sur cet appareil. Merci!", pro_off:"Tu utilises la version gratuite.",
+ fx_day:"≈ {c} au taux du {d}", fx_approx:"≈ {c} (taux approximatif)", fx_note:"7 jours gratuits pour essayer. Facturé par Gumroad, en dollars canadiens. Annule quand tu veux.", plans_alt:"ou 26,99 $ CA / 6 mois · 49,99 $ CA / an (2 mois gratuits)",
+ buy:"Essayer Pro 7 jours gratuits", launch:"Accès de lancement : toutes les fonctions Pro sont ouvertes pendant que l'abonnement se met en place.", pro_on:"Pro est actif sur cet appareil. Merci!", pro_off:"Tu utilises la version gratuite.",
  lic_h:"Tu es déjà abonné?", lic_l:"Clé de licence reçue par courriel", lic_b:"Activer Pro", lic_checking:"Vérification…", lic_ok:"Pro est activé.", lic_bad:"Cette clé n'est pas valide pour CarnetKM.", lic_ended:"Cet abonnement est terminé. Réabonne-toi pour réactiver Pro.", lic_trial_on:"Pro est actif jusqu'au {d} : tes 3 mois offerts avec ton bundle.", lic_trial_over:"Tes 3 mois offerts sont terminés. Abonne-toi pour garder Pro.", lic_trial_keep:"Pour garder Pro après cette date, abonne-toi :",
  lic_net:"Impossible de joindre le serveur de licences. Vérifie ta connexion et réessaie.", lic_empty:"Colle ta clé de licence.", lic_remove:"Retirer la clé de cet appareil",
  bk_h:"Sauvegarde manuelle", bk_p:"Sans la sauvegarde automatique, tout reste dans le navigateur de cet appareil. Fais une sauvegarde de temps en temps, surtout avant de changer de téléphone. La sauvegarde contient tes trajets, tes dépenses et les photos de tes reçus, mais pas ta clé de licence : garde le courriel de Gumroad pour réactiver Pro.", bk_save:"Sauvegarder mes données", bk_load:"Restaurer une sauvegarde", bk_ok:"Sauvegarde restaurée.", bk_bad:"Ce fichier n'est pas une sauvegarde CarnetKM.", bk_confirm:"Remplacer les données de cet appareil par celles de la sauvegarde?", bk_yes:"Remplacer", bk_no:"Annuler",
@@ -108,8 +108,8 @@ en:{
  pro_h:"Free or Pro", free_t:"Free", per_month:"per month",
  free_list:["{n} trips per month","Unlimited expenses","Year summary on screen","Manual backup to a file"],
  pro_list:["Automatic backup to your Google Drive: lose your phone, keep your logbook","Tax package: line-by-line amounts for the T2125 and TP-80","Unlimited trips","PDF logbook with receipt photos for your accountant","CSV export","One-tap frequent trips and detailed GST/QST"],
- fx_day:"≈ {c} at the {d} rate", fx_approx:"≈ {c} (approximate rate)", fx_note:"Billed monthly by Gumroad, in Canadian dollars. Cancel anytime.",
- buy:"Subscribe to Pro", launch:"Launch access: every Pro feature is open while the subscription is being set up.", pro_on:"Pro is active on this device. Thank you!", pro_off:"You're on the free version.",
+ fx_day:"≈ {c} at the {d} rate", fx_approx:"≈ {c} (approximate rate)", fx_note:"7-day free trial. Billed by Gumroad, in Canadian dollars. Cancel anytime.", plans_alt:"or CA$26.99 / 6 months · CA$49.99 / year (2 months free)",
+ buy:"Try Pro free for 7 days", launch:"Launch access: every Pro feature is open while the subscription is being set up.", pro_on:"Pro is active on this device. Thank you!", pro_off:"You're on the free version.",
  lic_h:"Already subscribed?", lic_l:"Licence key from your email receipt", lic_b:"Activate Pro", lic_checking:"Checking…", lic_ok:"Pro is activated.", lic_bad:"This key isn't valid for CarnetKM.", lic_ended:"This subscription has ended. Subscribe again to reactivate Pro.", lic_trial_on:"Pro is active until {d}: your 3 free months with your bundle.", lic_trial_over:"Your 3 free months are over. Subscribe to keep Pro.", lic_trial_keep:"To keep Pro after that date, subscribe:",
  lic_net:"Can't reach the licence server. Check your connection and try again.", lic_empty:"Paste your licence key.", lic_remove:"Remove the key from this device",
  bk_h:"Manual backup", bk_p:"Without automatic backup, everything stays in this device's browser. Save a backup now and then, especially before switching phones. The backup holds your trips, expenses and receipt photos, but not your licence key: keep the Gumroad email to reactivate Pro.", bk_save:"Back up my data", bk_load:"Restore a backup", bk_ok:"Backup restored.", bk_bad:"This file isn't a CarnetKM backup.", bk_confirm:"Replace this device's data with the backup?", bk_yes:"Replace", bk_no:"Cancel",
@@ -578,7 +578,7 @@ const FX_KEY = "carnetkm.fx";
 function fxCached(){ try{ const o = JSON.parse(localStorage.getItem(FX_KEY)||"null"); if(o && typeof o.rate==="number" && o.rate>1 && o.rate<2 && okDate(o.date)) return o; }catch(e){} return null; }
 function renderPrice(){
   $("proPrice").textContent = S.lang==="fr" ? new Intl.NumberFormat("fr-CA",{minimumFractionDigits:2,maximumFractionDigits:2}).format(CONFIG.priceCad)+" $ CA" : "CA$"+CONFIG.priceCad.toFixed(2);
-  $("proCad").textContent = "";
+  $("proCad").textContent = t("plans_alt");
   $("proFxNote").textContent = t("fx_note");
 }
 async function refreshFx(){
