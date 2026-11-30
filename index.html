@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://api.gumroad.com https://api.frankfurter.dev; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; font-src 'self'; img-src 'self' data:; connect-src 'self' https://api.gumroad.com https://api.frankfurter.dev https://www.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>CarnetKM – Registre de kilométrage pour livreurs et travailleurs autonomes</title>
-<meta name="description" content="Registre de kilométrage et de dépenses d'auto pour livreurs, chauffeurs et travailleurs autonomes au Québec et au Canada. Sans GPS, sans compte. Prêt pour ta déclaration et pour ton comptable.">
+<meta name="description" content="Registre de kilométrage pour livreurs et travailleurs autonomes au Québec : montants prêts pour le T2125 et le TP-80, reçus en photo, sauvegarde automatique dans ton Google Drive.">
 <meta name="theme-color" content="#0E6B4E">
-<meta property="og:title" content="CarnetKM – Ton registre de kilométrage, prêt pour l'impôt">
-<meta property="og:description" content="Note tes trajets et tes dépenses d'auto en 10 secondes. Portion affaires et taxes récupérables calculées pour toi.">
+<meta property="og:title" content="CarnetKM – Ton registre de km, prêt pour ton comptable">
+<meta property="og:description" content="Registre de kilométrage pour livreurs au Québec : montants prêts pour le T2125 et le TP-80, sauvegarde automatique dans ton Google Drive.">
 <meta property="og:type" content="website">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -25,7 +25,8 @@
 {"@type":"FAQPage","mainEntity":[
 {"@type":"Question","name":"Qu'est-ce qu'un registre de kilométrage doit contenir?","acceptedAnswer":{"@type":"Answer","text":"Pour chaque déplacement d'affaires : la date, la destination, le but du déplacement et le nombre de kilomètres parcourus. Il faut aussi noter l'odomètre du véhicule au début et à la fin de l'année pour connaître le kilométrage total."}},
 {"@type":"Question","name":"Un travailleur autonome peut-il déduire 0,73 $ du kilomètre?","acceptedAnswer":{"@type":"Answer","text":"Non. Ce taux sert aux allocations versées par un employeur à ses employés. Un travailleur autonome déduit ses dépenses réelles de véhicule multipliées par la portion affaires : kilomètres d'affaires divisés par kilomètres totaux de l'année."}},
-{"@type":"Question","name":"Mes données sont-elles envoyées quelque part?","acceptedAnswer":{"@type":"Answer","text":"Non. Tes trajets et tes dépenses restent dans le navigateur de ton appareil. Il n'y a ni compte ni suivi GPS."}}
+{"@type":"Question","name":"Mes données sont-elles envoyées quelque part?","acceptedAnswer":{"@type":"Answer","text":"Tes trajets restent dans ton appareil. Avec Pro, une copie peut aller dans ton propre Google Drive, jamais sur un serveur de CarnetKM. Il n'y a pas de suivi GPS."}},
+{"@type":"Question","name":"Où inscrire mes frais d'auto de livreur?","acceptedAnswer":{"@type":"Answer","text":"Au fédéral, à la ligne 9281 du formulaire T2125, après le tableau A. Au Québec, à la ligne 220 du formulaire TP-80, après la partie 4. CarnetKM Pro calcule ces montants pour toi."}}
 ]}]}
 </script>
 <style>
@@ -217,6 +218,20 @@ footer p{margin:0 0 6px;max-width:75ch}
 .chart .bar:hover .mo,.chart .bar:focus .mo{fill:var(--ink)}
 .chart .bar{outline:none}
 
+
+/* sauvegarde nuage */
+.cpill{border:1.5px solid var(--sign);background:#E3F2EC;color:var(--sign-deep);border-radius:999px;padding:5px 11px;font-weight:600;font-size:14px;cursor:pointer}
+.cpill.warn{border-color:#C9A227;background:#FFF6D6;color:#5C4700}
+.cpill[hidden]{display:none}
+
+/* dossier impôt */
+h3.txt{margin:18px 0 0}
+.sum.tx div{font-size:15.5px;align-items:baseline}
+.sum.tx div b{font-size:19px}
+.sum.tx div.key{background:#E3F2EC}
+.sum.tx div.key span{font-weight:600}
+.sum.tx.locked b{color:var(--slate);letter-spacing:.15em}
+
 /* print register */
 #print{display:none}
 @media print{
@@ -229,6 +244,11 @@ footer p{margin:0 0 6px;max-width:75ch}
   #print th{background:#eee}
   #print td.n,#print th.n{text-align:right;white-space:nowrap}
   #print .meta{display:grid;grid-template-columns:1fr 1fr;gap:2pt 20pt;font-size:10pt;margin-top:6pt}
+  #print .ppack{margin-top:12pt;page-break-inside:avoid}
+  #print .pph{font:700 15pt var(--f-sign);margin:0 0 2pt}
+  #print .pth{font:600 11.5pt var(--f-sign);margin:8pt 0 0}
+  #print .ptx{margin-top:3pt;font-size:9.5pt}
+  #print .ptx tr.key td{font-weight:700;background:#eef4f1}
   #print .foot{margin-top:10pt;font-size:8.5pt;color:#444}
   #print .rch{font:700 16pt var(--f-sign);margin:0;page-break-before:always}
   #print .rcp{margin:10pt 0 0;page-break-inside:avoid}
@@ -245,7 +265,7 @@ footer p{margin:0 0 6px;max-width:75ch}
     <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="7" fill="#0E6B4E"/><rect x="4" y="4" width="24" height="24" rx="4.5" fill="none" stroke="#fff" stroke-width="2"/><path d="M16 8v4M16 15v4M16 22v3" stroke="#F4C430" stroke-width="2.6" stroke-linecap="round"/></svg>
     CarnetKM
   </div>
-  <button class="lang" id="langBtn" type="button" aria-label="Switch to English">EN</button>
+  <div class="row" style="gap:8px"><button class="cpill" id="cloudPill" type="button" hidden></button><button class="lang" id="langBtn" type="button" aria-label="Switch to English">EN</button></div>
 </header>
 
 <section class="sign" aria-labelledby="h1">
@@ -344,6 +364,7 @@ footer p{margin:0 0 6px;max-width:75ch}
   <div class="sum" id="sumBox"></div>
   <div class="charts" id="charts"></div>
   <p class="muted small" data-i="sum_note" style="max-width:75ch"></p>
+  <div id="packBox"></div>
   <div class="row" style="margin-top:6px">
     <button class="btn" type="button" id="bPrint" data-i="b_print"></button>
     <button class="btn alt" type="button" id="bCsvT" data-i="b_csvt"></button>
@@ -379,6 +400,7 @@ footer p{margin:0 0 6px;max-width:75ch}
     </div>
     <div id="licMsg" role="status"></div>
   </div>
+  <div class="form" style="margin-top:16px;border:2px solid var(--sign)" id="cloudBox"></div>
   <div class="form" style="margin-top:16px">
     <h3 data-i="bk_h"></h3>
     <p class="muted small" data-i="bk_p" style="margin:0 0 10px"></p>
@@ -400,7 +422,7 @@ footer p{margin:0 0 6px;max-width:75ch}
 <footer>
   <p data-i="foot_1"></p>
   <p data-i="foot_2"></p>
-  <p>© <span id="yr"></span> CarnetKM. <span data-i="foot_3"></span></p>
+  <p>© <span id="yr"></span> CarnetKM. <span data-i="foot_3"></span> · <a href="confidentialite.html" data-i="foot_priv" style="color:inherit"></a></p>
 </footer>
 </div>
 
