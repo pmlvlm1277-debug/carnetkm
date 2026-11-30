@@ -10,14 +10,16 @@ const CONFIG = {
   freeTripsPerMonth: 12,
   // Offre bundle (boutique) : produit Gumroad à achat unique « CarnetKM Pro – 3 mois ». Vide = offre désactivée.
   trialProductId: "I8J8z95Rh2C1NEKmF2uRag==",   // CarnetKM Pro – 3 mois offerts (sharplaughs.gumroad.com/l/tiaqnu)
-  trialDays: 90
+  trialDays: 90,
+  // Sauvegarde Google Drive (Pro) : ID client OAuth « Application Web » de Google Cloud. Vide = fonction affichée « bientôt ».
+  googleClientId: "441558243218-510r99f0h6trs9bd7t2nmjc08t7fafcb.apps.googleusercontent.com"
 };
 
 /* ---------- i18n ---------- */
 const T = {
 fr:{
- hero_h:"Ton registre de kilométrage, prêt pour l'impôt",
- hero_p:"Note tes trajets et tes dépenses d'auto en dix secondes. CarnetKM calcule ta portion affaires et te sort un registre propre pour ta déclaration ou ton comptable.",
+ hero_h:"Ton registre de km, prêt pour ton comptable",
+ hero_p:"30 secondes par jour. CarnetKM calcule ta portion affaires, te donne les montants à inscrire sur ton T2125 et ton TP-80, et garde tout en sécurité dans ton Google Drive.",
  odo_cap:"Kilomètres d'affaires en {y}", odo_sub_none:"Ajoute un premier trajet pour partir le compteur.", odo_sub:"{n} trajets, portion affaires {p}",
  tab_trips:"Trajets", tab_exp:"Dépenses", tab_sum:"Sommaire", tab_pro:"Pro",
  trips_h:"Ajouter un trajet", f_date:"Date", f_type:"Type", type_b:"Affaires", type_p:"Perso",
@@ -39,13 +41,24 @@ fr:{
  sum_note:"Estimation pour t'aider à préparer ta déclaration. L'amortissement du véhicule (DPA) et les plafonds sur la location et les intérêts ne sont pas calculés ici. Valide les montants avec ton comptable.",
  b_print:"Imprimer le registre (PDF)", b_csvt:"Exporter les trajets (CSV)", b_csve:"Exporter les dépenses (CSV)", pro_only:"L'export fait partie de Pro. Va dans l'onglet Pro pour l'activer.",
  pro_h:"Gratuit ou Pro", free_t:"Gratuit", per_month:"par mois",
- free_list:["{n} trajets par mois","Dépenses illimitées","Sommaire de l'année à l'écran","Sauvegarde de tes données"],
- pro_list:["Trajets illimités","Photo des reçus, jointe au PDF","Registre imprimable en PDF","Export CSV pour ton comptable","Trajets fréquents en un clic","Taxes récupérables détaillées"],
+ free_list:["{n} trajets par mois","Dépenses illimitées","Sommaire de l'année à l'écran","Sauvegarde manuelle dans un fichier"],
+ pro_list:["Sauvegarde automatique dans ton Google Drive : téléphone perdu, registre intact","Dossier impôt : les montants ligne par ligne pour le T2125 et le TP-80","Trajets illimités","Registre PDF avec photos des reçus pour ton comptable","Export CSV","Trajets fréquents en un clic et TPS/TVQ détaillées"],
  fx_day:"≈ {c} au taux du {d}", fx_approx:"≈ {c} (taux approximatif)", fx_note:"Gumroad facture en dollars américains. Ta banque fait la conversion et peut ajouter des frais.",
  buy:"S'abonner à Pro", launch:"Accès de lancement : toutes les fonctions Pro sont ouvertes pendant que l'abonnement se met en place.", pro_on:"Pro est actif sur cet appareil. Merci!", pro_off:"Tu utilises la version gratuite.",
  lic_h:"Tu es déjà abonné?", lic_l:"Clé de licence reçue par courriel", lic_b:"Activer Pro", lic_checking:"Vérification…", lic_ok:"Pro est activé.", lic_bad:"Cette clé n'est pas valide pour CarnetKM.", lic_ended:"Cet abonnement est terminé. Réabonne-toi pour réactiver Pro.", lic_trial_on:"Pro est actif jusqu'au {d} : tes 3 mois offerts avec ton bundle.", lic_trial_over:"Tes 3 mois offerts sont terminés. Abonne-toi pour garder Pro.", lic_trial_keep:"Pour garder Pro après cette date, abonne-toi :",
  lic_net:"Impossible de joindre le serveur de licences. Vérifie ta connexion et réessaie.", lic_empty:"Colle ta clé de licence.", lic_remove:"Retirer la clé de cet appareil",
- bk_h:"Tes données", bk_p:"Tout reste dans le navigateur de cet appareil. Fais une sauvegarde de temps en temps, surtout avant de changer de téléphone. La sauvegarde contient tes trajets, tes dépenses et les photos de tes reçus, mais pas ta clé de licence : garde le courriel de Gumroad pour réactiver Pro.", bk_save:"Sauvegarder mes données", bk_load:"Restaurer une sauvegarde", bk_ok:"Sauvegarde restaurée.", bk_bad:"Ce fichier n'est pas une sauvegarde CarnetKM.", bk_confirm:"Remplacer les données de cet appareil par celles de la sauvegarde?", bk_yes:"Remplacer", bk_no:"Annuler",
+ bk_h:"Sauvegarde manuelle", bk_p:"Sans la sauvegarde automatique, tout reste dans le navigateur de cet appareil. Fais une sauvegarde de temps en temps, surtout avant de changer de téléphone. La sauvegarde contient tes trajets, tes dépenses et les photos de tes reçus, mais pas ta clé de licence : garde le courriel de Gumroad pour réactiver Pro.", bk_save:"Sauvegarder mes données", bk_load:"Restaurer une sauvegarde", bk_ok:"Sauvegarde restaurée.", bk_bad:"Ce fichier n'est pas une sauvegarde CarnetKM.", bk_confirm:"Remplacer les données de cet appareil par celles de la sauvegarde?", bk_yes:"Remplacer", bk_no:"Annuler",
+ cl_h:"Sauvegarde automatique dans ton Google Drive", cl_p:"Ton registre et tes reçus sont copiés tout seuls dans ton propre Google Drive, dans un dossier réservé à CarnetKM. Téléphone perdu ou changé : tu te reconnectes et tout revient. Tu peux aussi l'ouvrir sur un deuxième appareil.",
+ cl_pro:"La sauvegarde automatique fait partie de Pro.", cl_on:"Connecter mon Google Drive", cl_now:"Sauvegarder maintenant", cl_resume:"Reprendre la sauvegarde", cl_off:"Déconnecter Google Drive",
+ cl_busy:"Sauvegarde en cours…", cl_ok:"Tout est sauvegardé · dernière fois le {d}", cl_paused:"Sauvegarde en pause : Google demande de reconfirmer l'accès environ une fois par heure. Touche le bouton pour reprendre.", cl_net:"Impossible de joindre Google Drive. Tes données restent sur l'appareil; on réessaiera.", cl_denied:"La connexion à Google Drive n'a pas été autorisée.",
+ cl_pill_ok:"☁ Sauvegardé", cl_pill_busy:"☁ Sauvegarde…", cl_pill_paused:"☁ En pause", cl_pill_err:"☁ Hors ligne",
+ tx_h:"Dossier impôt {y}", tx_p:"Les montants à inscrire sur tes formulaires de travailleur autonome. Donne cette page à ton comptable, ou recopie-les toi-même.",
+ tx_fed:"Fédéral · formulaire T2125", tx_qc:"Québec · formulaire TP-80", tx_lock:"Les montants ligne par ligne font partie de Pro.", tx_unlock:"Débloquer avec Pro",
+ tx_a_biz:"Tableau A · kilomètres d'affaires", tx_a_tot:"Tableau A · kilomètres totaux", tx_a_lease:"Tableau A · location du véhicule", tx_a_reg:"Tableau A · immatriculation, permis et assurance", tx_a_int:"Tableau A · intérêts sur le prêt auto", tx_a_fuel:"Tableau A · carburant, entretien, réparations et autres frais", tx_a_park:"Tableau A · stationnement d'affaires (100 %)",
+ tx_9281:"Ligne 9281 · frais de véhicule à moteur (sans la DPA)", tx_9220:"Ligne 9220 · services publics (cellulaire)", tx_8811:"Ligne 8811 · fournitures", tx_9270:"Ligne 9270 · autres dépenses (frais de plateforme et autres)",
+ tx_301:"Ligne 301 · pourcentage d'utilisation pour l'entreprise", tx_314:"Ligne 314 · frais de location", tx_315:"Ligne 315 · immatriculation, permis et assurance", tx_316:"Ligne 316 · intérêts", tx_317:"Ligne 317 · carburant, entretien et réparation", tx_318:"Ligne 318 · total des lignes 314 à 317 × ligne 301", tx_319:"Ligne 319 · stationnement pour l'entreprise", tx_220:"Ligne 220 · frais de véhicule à moteur (ligne 330)", tx_226:"Ligne 226 · fournitures", tx_238:"Ligne 238 · télécommunications (cellulaire)", tx_246:"Ligne 246 · autres dépenses (frais de plateforme et autres)",
+ tx_note:"Pas inclus : la déduction pour amortissement (DPA) et les plafonds des intérêts et de la location. Si tu loues ton auto ou as un prêt auto, ton comptable doit appliquer ces plafonds. Si tu es inscrit aux taxes, les montants excluent les taxes récupérables.",
+ tx_odo:"Entre ton odomètre du 1er janvier et du 31 décembre dans le sommaire : sans eux, le pourcentage d'affaires est seulement une estimation.",
  faq_h:"Questions fréquentes",
  day_h:"Ma journée", day_p:"Le matin, entre l'odomètre en partant. Le soir, entre celui à l'arrivée : le trajet se crée tout seul.",
  day_o1:"Odomètre au départ", day_o2:"Odomètre à l'arrivée", day_to:"Secteur ou destination", day_start:"Démarrer ma journée", day_end:"Terminer ma journée", day_cancel:"Annuler la journée",
@@ -58,19 +71,20 @@ fr:{
   ["Je suis travailleur autonome. Est-ce que je peux déduire 0,73 $ du kilomètre?","Non. Ce taux (0,73 $ pour les 5 000 premiers kilomètres en 2026, puis 0,67 $) sert aux allocations qu'un employeur verse à ses employés. Un travailleur autonome déduit ses dépenses réelles de véhicule, multipliées par sa portion affaires : kilomètres d'affaires divisés par kilomètres totaux de l'année."],
   ["Est-ce que le trajet entre la maison et le travail compte?","En général, non : aller de chez toi à ton lieu de travail habituel est un déplacement personnel. Si ton domicile est ton lieu d'affaires principal, les déplacements vers tes clients ou tes livraisons sont des déplacements d'affaires. En cas de doute, demande à ton comptable."],
   ["Pourquoi il n'y a pas de suivi GPS?","Parce que tu n'en as pas besoin pour avoir un registre valable, et qu'un GPS qui roule en arrière-plan vide ta batterie et te suit partout. Ici, tu notes ta route à la fin de ta journée : odomètre au départ, odomètre à l'arrivée, c'est réglé."],
-  ["Où sont gardées mes données?","Dans le navigateur de ton appareil, nulle part ailleurs. Il n'y a pas de compte à créer. Seule exception : si tu actives Pro, ta clé de licence est vérifiée auprès de Gumroad, notre service de paiement; tes trajets et tes dépenses ne quittent jamais ton appareil. Utilise le bouton de sauvegarde dans l'onglet Pro pour garder une copie."],
+  ["Où sont gardées mes données?","Dans le navigateur de ton appareil. Avec Pro, tu peux aussi activer la sauvegarde automatique : une copie va dans ton propre Google Drive, dans un dossier réservé à CarnetKM que l'app est seule à voir. Tes données ne passent jamais par un serveur à nous. Ta clé de licence est vérifiée auprès de Gumroad, notre service de paiement."],
+  ["Qu'est-ce que le dossier impôt?","Avec Pro, CarnetKM te donne les montants déjà classés selon les lignes des formulaires de travailleur autonome : ligne 9281 du T2125 au fédéral, ligne 220 du TP-80 au Québec, plus le cellulaire, les fournitures et les autres dépenses. Tu les recopies ou tu donnes la page à ton comptable. La déduction pour amortissement reste à calculer à part."],
   ["Combien de temps dois-je garder mon registre et mes reçus?","Six ans après la fin de l'année d'imposition visée. Exporte ton registre en PDF à la fin de chaque année et range-le avec tes reçus."]
  ],
  foot_1:"CarnetKM est un outil d'aide à la tenue de registre. Il ne remplace pas les conseils d'un comptable ou d'un fiscaliste, et il n'est affilié ni à Revenu Québec ni à l'Agence du revenu du Canada.",
  foot_2:"Limites 2026 fixées par le ministère des Finances du Canada : coût en capital de 39 000 $ pour un véhicule de tourisme, location déductible de 1 100 $ par mois, intérêts déductibles de 350 $ par mois.",
- foot_3:"Un produit SharpLaughs.",
+ foot_3:"Un produit SharpLaughs.", foot_priv:"Confidentialité",
  p_title:"Registre de kilométrage", p_name:"Nom", p_veh:"Véhicule", p_year:"Année", p_o1:"Odomètre au début", p_o2:"Odomètre à la fin", p_gen:"Produit avec CarnetKM le {d}. Conserver six ans avec les reçus.",
  c_date:"Date", c_type:"Type", c_from:"Départ", c_to:"Destination", c_purpose:"But", c_km:"Km", c_o1:"Odo départ", c_o2:"Odo arrivée", c_cat:"Catégorie", c_amt:"Montant", c_taxi:"Taxes incluses", c_note:"Note", yes:"oui", no:"non",
  provs:{QC:"Québec",ON:"Ontario",BC:"Colombie-Britannique",AB:"Alberta",MB:"Manitoba",SK:"Saskatchewan",NS:"Nouvelle-Écosse",NB:"Nouveau-Brunswick",NL:"Terre-Neuve-et-Labrador",PE:"Île-du-Prince-Édouard",TR:"Territoires"}
 },
 en:{
- hero_h:"Your mileage logbook, ready for tax time",
- hero_p:"Log trips and car expenses in ten seconds. CarnetKM works out your business-use share and gives you a clean logbook for your return or your accountant.",
+ hero_h:"Your mileage log, ready for your accountant",
+ hero_p:"30 seconds a day. CarnetKM works out your business-use share, gives you the amounts for your T2125 and TP-80, and keeps everything safe in your Google Drive.",
  odo_cap:"Business kilometres in {y}", odo_sub_none:"Add a first trip to start the counter.", odo_sub:"{n} trips, business use {p}",
  tab_trips:"Trips", tab_exp:"Expenses", tab_sum:"Summary", tab_pro:"Pro",
  trips_h:"Add a trip", f_date:"Date", f_type:"Type", type_b:"Business", type_p:"Personal",
@@ -92,13 +106,24 @@ en:{
  sum_note:"An estimate to help you prepare your return. Capital cost allowance (CCA) and the caps on lease and interest costs are not calculated here. Confirm the amounts with your accountant.",
  b_print:"Print the logbook (PDF)", b_csvt:"Export trips (CSV)", b_csve:"Export expenses (CSV)", pro_only:"Export is part of Pro. Open the Pro tab to turn it on.",
  pro_h:"Free or Pro", free_t:"Free", per_month:"per month",
- free_list:["{n} trips per month","Unlimited expenses","Year summary on screen","Backup of your data"],
- pro_list:["Unlimited trips","Receipt photos, attached to the PDF","Printable PDF logbook","CSV export for your accountant","One-tap frequent trips","Detailed recoverable tax"],
+ free_list:["{n} trips per month","Unlimited expenses","Year summary on screen","Manual backup to a file"],
+ pro_list:["Automatic backup to your Google Drive: lose your phone, keep your logbook","Tax package: line-by-line amounts for the T2125 and TP-80","Unlimited trips","PDF logbook with receipt photos for your accountant","CSV export","One-tap frequent trips and detailed GST/QST"],
  fx_day:"≈ {c} at the {d} rate", fx_approx:"≈ {c} (approximate rate)", fx_note:"Gumroad bills in US dollars. Your bank does the conversion and may add a fee.",
  buy:"Subscribe to Pro", launch:"Launch access: every Pro feature is open while the subscription is being set up.", pro_on:"Pro is active on this device. Thank you!", pro_off:"You're on the free version.",
  lic_h:"Already subscribed?", lic_l:"Licence key from your email receipt", lic_b:"Activate Pro", lic_checking:"Checking…", lic_ok:"Pro is activated.", lic_bad:"This key isn't valid for CarnetKM.", lic_ended:"This subscription has ended. Subscribe again to reactivate Pro.", lic_trial_on:"Pro is active until {d}: your 3 free months with your bundle.", lic_trial_over:"Your 3 free months are over. Subscribe to keep Pro.", lic_trial_keep:"To keep Pro after that date, subscribe:",
  lic_net:"Can't reach the licence server. Check your connection and try again.", lic_empty:"Paste your licence key.", lic_remove:"Remove the key from this device",
- bk_h:"Your data", bk_p:"Everything stays in this device's browser. Save a backup now and then, especially before switching phones. The backup holds your trips, expenses and receipt photos, but not your licence key: keep the Gumroad email to reactivate Pro.", bk_save:"Back up my data", bk_load:"Restore a backup", bk_ok:"Backup restored.", bk_bad:"This file isn't a CarnetKM backup.", bk_confirm:"Replace this device's data with the backup?", bk_yes:"Replace", bk_no:"Cancel",
+ bk_h:"Manual backup", bk_p:"Without automatic backup, everything stays in this device's browser. Save a backup now and then, especially before switching phones. The backup holds your trips, expenses and receipt photos, but not your licence key: keep the Gumroad email to reactivate Pro.", bk_save:"Back up my data", bk_load:"Restore a backup", bk_ok:"Backup restored.", bk_bad:"This file isn't a CarnetKM backup.", bk_confirm:"Replace this device's data with the backup?", bk_yes:"Replace", bk_no:"Cancel",
+ cl_h:"Automatic backup to your Google Drive", cl_p:"Your logbook and receipts are copied automatically to your own Google Drive, in a folder reserved for CarnetKM. Lost or new phone: sign back in and everything comes back. You can also open it on a second device.",
+ cl_pro:"Automatic backup is part of Pro.", cl_on:"Connect my Google Drive", cl_now:"Back up now", cl_resume:"Resume backup", cl_off:"Disconnect Google Drive",
+ cl_busy:"Backing up…", cl_ok:"Everything is backed up · last time {d}", cl_paused:"Backup paused: Google asks you to reconfirm access about once an hour. Tap the button to resume.", cl_net:"Can't reach Google Drive. Your data stays on this device; we'll try again.", cl_denied:"Access to Google Drive wasn't allowed.",
+ cl_pill_ok:"☁ Backed up", cl_pill_busy:"☁ Backing up…", cl_pill_paused:"☁ Paused", cl_pill_err:"☁ Offline",
+ tx_h:"Tax package {y}", tx_p:"The amounts to enter on your self-employment forms. Hand this page to your accountant, or copy them in yourself.",
+ tx_fed:"Federal · Form T2125", tx_qc:"Quebec · Form TP-80", tx_lock:"Line-by-line amounts are part of Pro.", tx_unlock:"Unlock with Pro",
+ tx_a_biz:"Chart A · business kilometres", tx_a_tot:"Chart A · total kilometres", tx_a_lease:"Chart A · vehicle lease", tx_a_reg:"Chart A · licence, registration and insurance", tx_a_int:"Chart A · car loan interest", tx_a_fuel:"Chart A · fuel, maintenance, repairs and other costs", tx_a_park:"Chart A · business parking (100%)",
+ tx_9281:"Line 9281 · motor vehicle expenses (not including CCA)", tx_9220:"Line 9220 · utilities (cell phone)", tx_8811:"Line 8811 · supplies", tx_9270:"Line 9270 · other expenses (platform fees and other)",
+ tx_301:"Line 301 · business-use percentage", tx_314:"Line 314 · lease costs", tx_315:"Line 315 · registration, licence and insurance", tx_316:"Line 316 · interest", tx_317:"Line 317 · fuel, maintenance and repairs", tx_318:"Line 318 · total of lines 314 to 317 × line 301", tx_319:"Line 319 · business parking", tx_220:"Line 220 · motor vehicle expenses (line 330)", tx_226:"Line 226 · supplies", tx_238:"Line 238 · telecommunications (cell phone)", tx_246:"Line 246 · other expenses (platform fees and other)",
+ tx_note:"Not included: capital cost allowance (CCA) and the caps on interest and lease costs. If you lease your car or have a car loan, your accountant needs to apply those caps. If you're registered for sales tax, amounts exclude recoverable tax.",
+ tx_odo:"Enter your odometer on January 1 and December 31 in the summary: without them, the business-use share is only an estimate.",
  faq_h:"Common questions",
  day_h:"My day", day_p:"In the morning, enter the odometer as you leave. At night, enter it when you're back: the trip is created for you.",
  day_o1:"Odometer at start", day_o2:"Odometer at end", day_to:"Area or destination", day_start:"Start my day", day_end:"End my day", day_cancel:"Cancel the day",
@@ -111,12 +136,13 @@ en:{
   ["I'm self-employed. Can I deduct $0.73 per kilometre?","No. That rate ($0.73 for the first 5,000 kilometres in 2026, then $0.67) is for allowances an employer pays to employees. A self-employed person deducts actual vehicle expenses multiplied by the business-use share: business kilometres divided by total kilometres for the year."],
   ["Does driving from home to work count?","Usually not: going from home to your regular place of work is personal driving. If your home is your main place of business, trips to clients or deliveries are business trips. When in doubt, ask your accountant."],
   ["Why is there no GPS tracking?","Because you don't need it for a valid logbook, and a GPS running in the background drains your battery and follows you everywhere. Here you log your route at the end of the day: odometer at start, odometer at end, done."],
-  ["Where is my data kept?","In your device's browser and nowhere else. There's no account to create. The one exception: if you activate Pro, your licence key is checked with Gumroad, our payment provider; your trips and expenses never leave your device. Use the backup button in the Pro tab to keep a copy."],
+  ["Where is my data kept?","In your device's browser. With Pro you can also turn on automatic backup: a copy goes to your own Google Drive, in a folder reserved for CarnetKM that only the app can see. Your data never goes through a server of ours. Your licence key is checked with Gumroad, our payment provider."],
+  ["What is the tax package?","With Pro, CarnetKM gives you the amounts already sorted by the lines of the self-employment forms: line 9281 of the federal T2125, line 220 of Quebec's TP-80, plus cell phone, supplies and other expenses. Copy them in or hand the page to your accountant. Capital cost allowance is still calculated separately."],
   ["How long do I keep my logbook and receipts?","Six years after the end of the tax year they relate to. Export your logbook to PDF at the end of each year and file it with your receipts."]
  ],
  foot_1:"CarnetKM is a record-keeping aid. It does not replace advice from an accountant or tax professional, and it is not affiliated with Revenu Québec or the Canada Revenue Agency.",
  foot_2:"2026 limits set by the Department of Finance Canada: $39,000 capital cost for a passenger vehicle, $1,100 per month deductible lease cost, $350 per month deductible interest.",
- foot_3:"A SharpLaughs product.",
+ foot_3:"A SharpLaughs product.", foot_priv:"Privacy",
  p_title:"Mileage logbook", p_name:"Name", p_veh:"Vehicle", p_year:"Year", p_o1:"Odometer at start", p_o2:"Odometer at end", p_gen:"Produced with CarnetKM on {d}. Keep for six years with your receipts.",
  c_date:"Date", c_type:"Type", c_from:"From", c_to:"Destination", c_purpose:"Purpose", c_km:"Km", c_o1:"Odo start", c_o2:"Odo end", c_cat:"Category", c_amt:"Amount", c_taxi:"Tax included", c_note:"Note", yes:"yes", no:"no",
  provs:{QC:"Quebec",ON:"Ontario",BC:"British Columbia",AB:"Alberta",MB:"Manitoba",SK:"Saskatchewan",NS:"Nova Scotia",NB:"New Brunswick",NL:"Newfoundland and Labrador",PE:"Prince Edward Island",TR:"Territories"}
@@ -136,7 +162,7 @@ const CATS = {
 
 /* ---------- state ---------- */
 const KEY = "carnetkm.v1";
-const blank = () => ({app:"carnetkm",v:1,lang:null,settings:{name:"",vehicle:"",prov:"QC",registered:false},odo:{},trips:[],expenses:[],favs:[],day:null,dayPrefs:{purpose:"",to:""},license:null});
+const blank = () => ({app:"carnetkm",v:1,lang:null,settings:{name:"",vehicle:"",prov:"QC",registered:false},odo:{},trips:[],expenses:[],favs:[],day:null,dayPrefs:{purpose:"",to:""},license:null,del:{},mt:0});
 let S = blank();
 function load(){
   try{ const raw = localStorage.getItem(KEY); if(raw){ const o = JSON.parse(raw); if(o && o.app==="carnetkm"){
@@ -145,7 +171,9 @@ function load(){
   } } }catch(e){ S = blank(); }
   if(!S.lang) S.lang = (navigator.language||"fr").toLowerCase().startsWith("en") ? "en" : "fr";
 }
-function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} if(typeof cloudSoon==="function") cloudSoon(); }
+function saveMeta(){ S.mt = Date.now(); save(); }
+const tomb = id => { S.del[id] = Date.now(); };
 
 /* ---------- nettoyage des données (localStorage et sauvegardes importées) ---------- */
 // Identifiant accepté : celui que produit uid() (base 36). Tout autre identifiant est régénéré, ainsi que les doublons.
@@ -153,19 +181,22 @@ const ID_RE = /^[a-z0-9]{1,24}$/;
 function idFixer(){ const seen = new Set(); return v => { let id = typeof v==="string" && ID_RE.test(v) && !seen.has(v) ? v : uid(); while(seen.has(id)) id = uid(); seen.add(id); return id; }; }
 const okDate = d => typeof d==="string" && /^\d{4}-\d{2}-\d{2}$/.test(d);
 const optNum = v => (v===null || v===undefined || v==="" || !isFinite(+v)) ? null : +v;
+const stamp = v => (typeof v==="number" && isFinite(v) && v > 0 && v <= Date.now() + 864e5) ? v : 0;
 const str = (v, n) => String(v==null ? "" : v).slice(0, n);
 function sanitizeState(o, keepNullLang){
   const clean = blank(); const s = (o && typeof o.settings==="object" && o.settings) || {};
   clean.lang = o.lang==="en" ? "en" : (o.lang==="fr" ? "fr" : (keepNullLang ? null : "fr"));
   clean.settings = {name:str(s.name,60), vehicle:str(s.vehicle,60), prov:Object.prototype.hasOwnProperty.call(PROV, s.prov)?s.prov:"QC", registered:!!s.registered};
   const tid = idFixer(), eid = idFixer(), fid = idFixer();
-  clean.trips = (Array.isArray(o.trips)?o.trips:[]).filter(x=>x && okDate(x.date) && isFinite(+x.km) && +x.km>0).map(x=>({id:tid(x.id),date:x.date,type:x.type==="p"?"p":"b",from:str(x.from,80),to:str(x.to,80),purpose:str(x.purpose,80),km:round1(+x.km),o1:optNum(x.o1),o2:optNum(x.o2)}));
-  clean.expenses = (Array.isArray(o.expenses)?o.expenses:[]).filter(x=>x && okDate(x.date) && isFinite(+x.amount) && +x.amount>0).map(x=>({id:eid(x.id),date:x.date,cat:Object.prototype.hasOwnProperty.call(CATS, x.cat)?x.cat:"othb",amount:Math.round(+x.amount*100)/100,taxIncl:!!x.taxIncl,note:str(x.note,80)}));
+  clean.trips = (Array.isArray(o.trips)?o.trips:[]).filter(x=>x && okDate(x.date) && isFinite(+x.km) && +x.km>0).map(x=>({id:tid(x.id),date:x.date,type:x.type==="p"?"p":"b",from:str(x.from,80),to:str(x.to,80),purpose:str(x.purpose,80),km:round1(+x.km),o1:optNum(x.o1),o2:optNum(x.o2),u:stamp(x.u)}));
+  clean.expenses = (Array.isArray(o.expenses)?o.expenses:[]).filter(x=>x && okDate(x.date) && isFinite(+x.amount) && +x.amount>0).map(x=>({id:eid(x.id),date:x.date,cat:Object.prototype.hasOwnProperty.call(CATS, x.cat)?x.cat:"othb",amount:Math.round(+x.amount*100)/100,taxIncl:!!x.taxIncl,note:str(x.note,80),u:stamp(x.u)}));
   clean.favs = (Array.isArray(o.favs)?o.favs:[]).filter(x=>x && isFinite(+x.km) && +x.km>0).slice(0,30).map(x=>({id:fid(x.id),from:str(x.from,80),to:str(x.to,80),purpose:str(x.purpose,80),km:round1(+x.km),type:x.type==="p"?"p":"b"}));
   const d = o.day;
   if(d && typeof d==="object" && okDate(d.date) && isFinite(+d.o1) && +d.o1>=0) clean.day = {date:d.date, t:(typeof d.t==="number"&&isFinite(d.t))?d.t:Date.now(), o1:+d.o1, purpose:str(d.purpose,80), to:str(d.to,80)};
   const dp = (o.dayPrefs && typeof o.dayPrefs==="object") ? o.dayPrefs : {};
   clean.dayPrefs = {purpose:str(dp.purpose,80), to:str(dp.to,80)};
+  if(o.del && typeof o.del==="object"){ const lim = Date.now() - 400*864e5; for(const k in o.del){ const v = stamp(o.del[k]); if(ID_RE.test(k) && v > lim) clean.del[k] = v; } }
+  clean.mt = stamp(o.mt);
   if(o.odo && typeof o.odo==="object") for(const y in o.odo){ if(/^\d{4}$/.test(y)){ const v=o.odo[y]||{}; clean.odo[y]={start:optNum(v.start),end:optNum(v.end)}; } }
   return clean;
 }
@@ -177,6 +208,7 @@ function sanitizeLicense(L){
 }
 // Sauvegarde exportée : tout sauf la licence (la clé reste sur cet appareil).
 function exportState(){ const o = JSON.parse(JSON.stringify(S)); delete o.license; return o; }
+function syncState(){ const o = exportState(); delete o.day; delete o.dayPrefs; delete o.lang; return o; }
 
 /* ---------- photos des reçus (IndexedDB, sur l'appareil seulement) ---------- */
 const RC = new Set();                  // identifiants des dépenses qui ont une photo
@@ -269,6 +301,44 @@ function calc(y){
   const fullDed = full - (reg?taxFull:0);
   return {trips,exps,biz,per,total,pct,hasOdo,odoBad,over,odoTotal,veh,full,vehDed,fullDed,taxRec,
           gst: P.qst ? taxRec*P.gst/P.rec : null, qst: P.qst ? taxRec*P.qst/P.rec : null, ded: vehDed+fullDed, nBiz: trips.filter(x=>x.type==="b").length};
+}
+
+/* ---------- dossier impôt : montants par ligne du T2125 (fédéral) et du TP-80 (Québec) ----------
+   Sources : ARC, guide T4002 (lignes 8811, 9220, 9270, 9281; stationnement d'affaires ajouté en entier au tableau A);
+   Revenu Québec, exemple d'un livreur (lignes 220, 226, 238; partie 4, lignes 301 à 330). */
+const PACK = {lease:"lease", plate:"reg", ins:"reg", interest:"int", fuel:"fuel", maint:"fuel", wash:"fuel", othv:"fuel", park:"park", phone:"phone", gear:"gear", fees:"other", othb:"other"};
+function taxPack(y){
+  const c = calc(y), P = PROV[S.settings.prov] || PROV.QC, reg = !!S.settings.registered;
+  const g = {lease:0, reg:0, int:0, fuel:0, park:0, phone:0, gear:0, other:0};
+  for(const e of c.exps){ const net = e.amount - (reg && e.taxIncl ? e.amount * P.rec / (100 + P.tot) : 0); g[PACK[e.cat]||"other"] += net; }
+  const r2 = n => Math.round(n*100)/100;
+  for(const k in g) g[k] = r2(g[k]);
+  const sub = r2((g.lease + g.reg + g.int + g.fuel) * c.pct);
+  return {c, g, sub, veh: r2(sub + g.park), qc: S.settings.prov==="QC"};
+}
+function packRows(p){
+  const pct = nPct(p.c.pct), fed = [
+    [t("tx_a_biz"), nKm(p.c.biz)+" km"], [t("tx_a_tot"), nKm(p.c.total)+" km"],
+    [t("tx_a_lease"), nMoney(p.g.lease)], [t("tx_a_reg"), nMoney(p.g.reg)], [t("tx_a_int"), nMoney(p.g.int)], [t("tx_a_fuel"), nMoney(p.g.fuel)], [t("tx_a_park"), nMoney(p.g.park)],
+    [t("tx_9281"), nMoney(p.veh), 1], [t("tx_9220"), nMoney(p.g.phone), 1], [t("tx_8811"), nMoney(p.g.gear), 1], [t("tx_9270"), nMoney(p.g.other), 1]];
+  const qc = p.qc ? [
+    [t("tx_301"), pct], [t("tx_314"), nMoney(p.g.lease)], [t("tx_315"), nMoney(p.g.reg)], [t("tx_316"), nMoney(p.g.int)], [t("tx_317"), nMoney(p.g.fuel)],
+    [t("tx_318"), nMoney(p.sub)], [t("tx_319"), nMoney(p.g.park)],
+    [t("tx_220"), nMoney(p.veh), 1], [t("tx_226"), nMoney(p.g.gear), 1], [t("tx_238"), nMoney(p.g.phone), 1], [t("tx_246"), nMoney(p.g.other), 1]] : null;
+  return {fed, qc};
+}
+function renderPack(){
+  const p = taxPack(year), R = packRows(p), pro = isPro();
+  const tbl = (title, rows) => '<h3 class="txt">'+esc(title)+'</h3><div class="sum tx'+(pro?"":" locked")+'">'+rows.filter(r=>pro||r[2]).map(r=>'<div'+(r[2]?' class="key"':'')+'><span>'+esc(r[0])+'</span><b>'+esc(pro?r[1]:"•••")+'</b></div>').join("")+'</div>';
+  $("packBox").innerHTML = '<h2 style="margin-top:28px">'+esc(t("tx_h",{y:year}))+(pro?'':' <span class="badge">Pro</span>')+'</h2><p class="muted small" style="margin:0 0 6px;max-width:68ch">'+esc(t("tx_p"))+'</p>'+
+    (!p.c.hasOdo ? '<div class="msg warn">'+esc(t("tx_odo"))+'</div>' : '')+
+    tbl(t("tx_fed"), R.fed) + (R.qc ? tbl(t("tx_qc"), R.qc) : '') +
+    (pro ? '<p class="muted small" style="max-width:75ch">'+esc(t("tx_note"))+'</p>' : '<div class="msg warn">'+esc(t("tx_lock"))+' <button class="btn lane" type="button" id="bTxPro" style="margin-left:8px;min-height:38px;padding:6px 14px">'+esc(t("tx_unlock"))+'</button></div>');
+}
+function packPrint(){
+  const p = taxPack(year), R = packRows(p);
+  const tbl = (title, rows) => '<h3 class="pth">'+esc(title)+'</h3><table class="ptx"><tbody>'+rows.map(r=>'<tr'+(r[2]?' class="key"':'')+'><td>'+esc(r[0])+'</td><td class="n">'+esc(r[1])+'</td></tr>').join("")+'</tbody></table>';
+  return '<section class="ppack"><h2 class="pph">'+esc(t("tx_h",{y:year}))+'</h2>'+tbl(t("tx_fed"), R.fed)+(R.qc?tbl(t("tx_qc"), R.qc):'')+'<p class="foot">'+esc(t("tx_note"))+'</p></section>';
 }
 
 /* ---------- odometer ---------- */
@@ -376,6 +446,7 @@ function renderSum(){
   $("sumBox").innerHTML = rows.map(r=>'<div><span>'+esc(r[0])+'</span><b>'+esc(r[1])+'</b></div>').join("")+
     '<div class="big"><span>'+esc(t("s_ded"))+'</span><b>'+esc(nMoney(c.ded))+'</b></div>';
   renderCharts(c);
+  renderPack();
 }
 
 /* ---------- graphiques mensuels (une série, une échelle par graphique) ---------- */
@@ -442,7 +513,7 @@ function dayEnd(){
   if(!to) return flash(m,"err",t("err_dest"));
   if(!isPro() && monthCount(D.date.slice(0,7)) >= CONFIG.freeTripsPerMonth) return flash(m,"warn",t("limit",{n:CONFIG.freeTripsPerMonth}));
   const km = round1(o2-D.o1);
-  S.trips.push({id:uid(),date:D.date,type:"b",from:"",to,purpose:D.purpose,km,o1:D.o1,o2});
+  S.trips.push({id:uid(),date:D.date,type:"b",from:"",to,purpose:D.purpose,km,o1:D.o1,o2,u:Date.now()});
   S.dayPrefs.to = to; S.day = null; save();
   renderDay(); renderTrips(); renderSum(); renderHero(); flash($("dayMsg"),"ok",t("day_done",{k:nKm(km)}));
 }
@@ -521,7 +592,7 @@ async function refreshFx(){
     localStorage.setItem(FX_KEY, JSON.stringify({rate, date:j.date, at:Date.now()})); renderPrice();
   }catch(e){}
 }
-function renderAll(){ applyStrings(); setEditUI(); renderDay(); renderTrips(); renderExp(); renderSum(); renderHero(); renderPro(); expHint(); renderRcPreview(); }
+function renderAll(){ applyStrings(); setEditUI(); renderDay(); renderTrips(); renderExp(); renderSum(); renderHero(); renderPro(); expHint(); renderRcPreview(); renderCloud(); }
 function flash(el, cls, text){ el.innerHTML = '<div class="msg '+cls+'">'+esc(text)+'</div>'; if(cls==="ok") setTimeout(()=>{ if(el.firstChild && el.firstChild.classList.contains("ok")) el.innerHTML=""; }, 3500); }
 function expHint(){ const c = CATS[$("eCat").value]; $("eHint").textContent = c ? t(c.m==="p"?"hint_pro":"hint_full") : ""; }
 
@@ -542,9 +613,9 @@ function addTrip(ev){
     if(monthCount(date.slice(0,7), old && old.id) >= CONFIG.freeTripsPerMonth) return flash(m,"warn",t("limit",{n:CONFIG.freeTripsPerMonth}));
   }
   km = round1(km);
-  const rec = {id:old?old.id:uid(),date,type,from,to,purpose,km,o1:(o1!=null&&o2!=null)?o1:null,o2:(o1!=null&&o2!=null)?o2:null};
+  const rec = {id:old?old.id:uid(),date,type,from,to,purpose,km,o1:(o1!=null&&o2!=null)?o1:null,o2:(o1!=null&&o2!=null)?o2:null,u:Date.now()};
   if(old) S.trips[S.trips.indexOf(old)] = rec; else S.trips.push(rec);
-  if($("tFav").checked && isPro() && !S.favs.some(f=>f.from===from&&f.to===to&&f.purpose===purpose&&f.km===km)) S.favs.push({id:uid(),from,to,purpose,km,type});
+  if($("tFav").checked && isPro() && !S.favs.some(f=>f.from===from&&f.to===to&&f.purpose===purpose&&f.km===km)) { S.favs.push({id:uid(),from,to,purpose,km,type}); S.mt = Date.now(); }
   save();
   resetTripForm();
   renderTrips(); renderSum(); renderHero(); flash(m,"ok",t(old?"trip_saved":"trip_added"));
@@ -556,11 +627,12 @@ async function addExp(ev){
   if(!date) return flash(m,"err",t("err_date"));
   if(amount==null || amount<=0) return flash(m,"err",t("err_amt"));
   const old = editExp ? S.expenses.find(x=>x.id===editExp) : null;
-  const rec = {id:old?old.id:uid(),date,cat,amount:Math.round(amount*100)/100,taxIncl:$("eTax").checked,note};
+  const rec = {id:old?old.id:uid(),date,cat,amount:Math.round(amount*100)/100,taxIncl:$("eTax").checked,note,u:Date.now()};
   if(old) S.expenses[S.expenses.indexOf(old)] = rec; else S.expenses.push(rec);
   save();
   const rc = pendingRc;
-  try{ if(typeof rc==="string" && rc) await rcPut(rec.id, rc); else if(rc==="" && RC.has(rec.id)) await rcDel(rec.id); }catch(e){}
+  try{ if(typeof rc==="string" && rc){ await rcPut(rec.id, rc); rcMark(rec.id, rc); } else if(rc==="" && RC.has(rec.id)){ await rcDel(rec.id); rcMark(rec.id, ""); } }catch(e){}
+  cloudSoon();
   resetExpForm();
   renderExp(); renderSum(); flash(m,"ok",t(old?"exp_saved":"exp_added"));
 }
@@ -591,6 +663,7 @@ async function printLog(){
     '<div><b>'+esc(t("p_o1"))+' :</b> '+esc(o.start!=null?o.start:"—")+'</div><div><b>'+esc(t("p_o2"))+' :</b> '+esc(o.end!=null?o.end:"—")+'</div>'+
     '<div><b>'+esc(t("s_biz"))+' :</b> '+nKm(c.biz)+' km</div><div><b>'+esc(c.hasOdo&&!c.odoBad&&c.odoTotal>0?t("s_tot"):t("s_tot_est"))+' :</b> '+nKm(c.total)+' km</div>'+
     '<div><b>'+esc(t("s_pct"))+' :</b> '+nPct(c.pct)+'</div></div>'+
+    packPrint()+
     '<table><thead><tr><th>'+esc(t("c_date"))+'</th><th>'+esc(t("c_type"))+'</th><th>'+esc(t("c_from"))+'</th><th>'+esc(t("c_to"))+'</th><th>'+esc(t("c_purpose"))+'</th><th class="n">'+esc(t("c_o1"))+'</th><th class="n">'+esc(t("c_o2"))+'</th><th class="n">'+esc(t("c_km"))+'</th></tr></thead><tbody>'+
     trips.map(x=>'<tr><td>'+esc(x.date)+'</td><td>'+esc(x.type==="b"?t("type_b"):t("type_p"))+'</td><td>'+esc(x.from)+'</td><td>'+esc(x.to)+'</td><td>'+esc(x.purpose)+'</td><td class="n">'+esc(x.o1)+'</td><td class="n">'+esc(x.o2)+'</td><td class="n">'+nKm(x.km)+'</td></tr>').join("")+
     '</tbody></table><div class="foot">'+esc(t("p_gen",{d:new Date().toLocaleDateString(loc())}))+'</div>';
@@ -655,7 +728,157 @@ async function recheck(){
   }catch(e){}
 }
 
+
+/* ---------- sauvegarde automatique Google Drive (Pro) ----------
+   Les données vont dans le dossier caché de l'application, dans le Google Drive du client (portée drive.appdata) :
+   l'app ne voit pas ses autres fichiers, et aucune donnée ne passe par un serveur à nous.
+   Fusion élément par élément (horodatage u + suppressions), pour que deux appareils ne s'écrasent jamais. */
+const GSCOPE = "https://www.googleapis.com/auth/drive.appdata", GAPI = "https://www.googleapis.com", DATA_FILE = "carnetkm.json";
+const CK = "carnetkm.cloud", TK = "carnetkm.gtok", RCM = "carnetkm.rcm";
+let cloud = {on:false, last:0, err:""}; try{ const o = JSON.parse(localStorage.getItem(CK)||"null"); if(o && typeof o==="object") cloud = {on:o.on===true, last:stamp(o.last), err:""}; }catch(e){}
+const cloudSave = () => { try{ localStorage.setItem(CK, JSON.stringify({on:cloud.on, last:cloud.last})); }catch(e){} };
+function tokGet(){ try{ const o = JSON.parse(localStorage.getItem(TK)||"null"); if(o && typeof o.t==="string" && o.exp > Date.now()+60e3) return o.t; }catch(e){} return null; }
+function tokSet(t, sec){ try{ if(t) localStorage.setItem(TK, JSON.stringify({t, exp:Date.now()+Math.max(60, +sec||3000)*1000})); else localStorage.removeItem(TK); }catch(e){} }
+const cloudReady = () => !!CONFIG.googleClientId && isPro();
+
+/* photos : empreinte + heure de la dernière modification sur cet appareil ("" = photo retirée) */
+function rcMeta(){ try{ const o = JSON.parse(localStorage.getItem(RCM)||"{}"); return (o && typeof o==="object") ? o : {}; }catch(e){ return {}; } }
+function rcMetaSave(m){ try{ localStorage.setItem(RCM, JSON.stringify(m)); }catch(e){} }
+function rcMetaReset(){ rcMetaSave({}); }
+function hash(sv){ let h = 5381; for(let i=0;i<sv.length;i+=7) h = ((h<<5)+h + sv.charCodeAt(i))|0; return (h>>>0).toString(36)+"-"+sv.length.toString(36); }
+function rcMark(id, url, t){ const m = rcMeta(); m[id] = {h: url ? hash(url) : "", t: t || Date.now()}; rcMetaSave(m); }
+
+/* fusion pure (testable) */
+function mergeStates(L, R){
+  const out = JSON.parse(JSON.stringify(L)), del = {...(R.del||{})};
+  for(const k in (L.del||{})) del[k] = Math.max(del[k]||0, L.del[k]);
+  const mergeList = (a, b) => { const m = new Map(); a.forEach(x=>m.set(x.id, x)); b.forEach(x=>{ const c = m.get(x.id); if(!c || (x.u||0) > (c.u||0)) m.set(x.id, x); });
+    return [...m.values()].filter(x => !(del[x.id] >= (x.u||0) && del[x.id])); };
+  out.trips = mergeList(L.trips||[], R.trips||[]); out.expenses = mergeList(L.expenses||[], R.expenses||[]); out.del = del;
+  if((R.mt||0) > (L.mt||0)){ out.settings = R.settings; out.odo = R.odo; out.favs = R.favs; out.mt = R.mt; }
+  return out;
+}
+
+/* Google Identity Services, chargé seulement quand on en a besoin */
+let gisP = null, tokenClient = null, tokWait = null;
+function loadGis(){
+  if(!gisP) gisP = new Promise((res, rej)=>{ const sc = document.createElement("script"); sc.src = "https://accounts.google.com/gsi/client"; sc.async = true;
+    sc.onload = ()=> res(); sc.onerror = ()=>{ gisP = null; rej(new Error("gis")); }; document.head.appendChild(sc); });
+  return gisP;
+}
+async function askToken(consent){
+  await loadGis();
+  if(!tokenClient) tokenClient = google.accounts.oauth2.initTokenClient({client_id:CONFIG.googleClientId, scope:GSCOPE,
+    callback: r => { const w = tokWait; tokWait = null; if(!w) return; if(r && r.access_token && google.accounts.oauth2.hasGrantedAllScopes(r, GSCOPE)){ tokSet(r.access_token, r.expires_in); w.res(r.access_token); } else w.rej(new Error("denied")); },
+    error_callback: e => { const w = tokWait; tokWait = null; if(w) w.rej(new Error((e && e.type) || "popup")); }});
+  return new Promise((res, rej)=>{ tokWait = {res, rej}; tokenClient.requestAccessToken({prompt: consent ? "consent" : ""}); });
+}
+async function gfetch(path, opt){
+  const tk = tokGet(); if(!tk){ const e = new Error("auth"); e.auth = true; throw e; }
+  const r = await fetch(GAPI+path, {...(opt||{}), headers:{...((opt||{}).headers||{}), Authorization:"Bearer "+tk}, cache:"no-store"});
+  if(r.status===401){ tokSet(null); const e = new Error("auth"); e.auth = true; throw e; }
+  if(!r.ok) throw new Error("http "+r.status);
+  return r;
+}
+function multipart(meta, body, type){
+  const b = "ckm"+Math.random().toString(36).slice(2);
+  return {headers:{"Content-Type":"multipart/related; boundary="+b},
+    body:"--"+b+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+JSON.stringify(meta)+"\r\n--"+b+"\r\nContent-Type: "+type+"\r\n\r\n"+body+"\r\n--"+b+"--"};
+}
+async function gPut(fileId, name, body, type, props){
+  const meta = fileId ? {appProperties:props||{}} : {name, parents:["appDataFolder"], appProperties:props||{}};
+  const mp = multipart(meta, body, type);
+  return gfetch("/upload/drive/v3/files"+(fileId?"/"+fileId:"")+"?uploadType=multipart&fields=id", {method:fileId?"PATCH":"POST", headers:mp.headers, body:mp.body});
+}
+async function gList(){
+  let files = [], pt = "";
+  do{ const r = await gfetch("/drive/v3/files?spaces=appDataFolder&pageSize=1000&fields=nextPageToken,files(id,name,appProperties)"+(pt?"&pageToken="+encodeURIComponent(pt):""));
+    const j = await r.json(); files = files.concat(j.files||[]); pt = j.nextPageToken||""; }while(pt);
+  return files;
+}
+
+let syncing = null, syncTimer = null;
+function cloudSoon(){ if(!cloud.on || !cloudReady() || !tokGet()) return; clearTimeout(syncTimer); syncTimer = setTimeout(()=>cloudSync(), 2500); }
+async function cloudSync(){
+  if(syncing) return syncing;
+  syncing = (async ()=>{
+    clearTimeout(syncTimer); cloud.err = ""; renderCloud("busy");
+    try{
+      const files = await gList(), data = files.find(f=>f.name===DATA_FILE);
+      let merged = JSON.parse(JSON.stringify(S));
+      if(data){
+        const r = await gfetch("/drive/v3/files/"+data.id+"?alt=media"); const o = await r.json().catch(()=>null);
+        if(o && o.app==="carnetkm"){ const R = sanitizeState(o, false); merged = mergeStates(S, R); }
+      }
+      // on garde la licence, la langue et la journée en cours de cet appareil
+      merged.license = S.license; merged.lang = S.lang; merged.day = S.day; merged.dayPrefs = S.dayPrefs;
+      const before = JSON.stringify(syncState()); S = sanitizeState(merged, false); S.license = merged.license; S.lang = merged.lang || S.lang;
+      try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
+      await gPut(data && data.id, DATA_FILE, JSON.stringify(syncState()), "application/json", {v:"1"});
+      // photos des reçus
+      const live = new Set(S.expenses.map(x=>x.id)), meta = rcMeta(), remote = new Map();
+      files.filter(f=>/^rc-[a-z0-9]{1,24}$/.test(f.name)).forEach(f=>remote.set(f.name.slice(3), f));
+      let changed = JSON.stringify(syncState()) !== before;
+      for(const id of live){
+        const f = remote.get(id), m = meta[id], rh = f && f.appProperties ? f.appProperties.h||"" : null, rt = f && f.appProperties ? +f.appProperties.t||0 : 0;
+        const localHas = RC.has(id);
+        if(localHas && (!m || m.h==="")){ const u = await rcGet(id); if(u){ rcMark(id, u, (m && m.t) || 1); } }
+        const lm = rcMeta()[id];
+        if(f && lm && lm.t > rt && lm.h !== rh){                               // cet appareil a la version la plus récente
+          if(lm.h){ const u = await rcGet(id); if(u) await gPut(f.id, "rc-"+id, u, "text/plain", {h:lm.h, t:String(lm.t)}); }
+          else await gfetch("/drive/v3/files/"+f.id, {method:"DELETE"});
+        } else if(f && (!lm || rt > lm.t) && rh !== (lm ? lm.h : null)){      // Drive a la version la plus récente
+          const r = await gfetch("/drive/v3/files/"+f.id+"?alt=media"); const u = await r.text();
+          if(RC_RE.test(u) && u.length < RC_MAX){ await rcPut(id, u); rcMark(id, u, rt); changed = true; }
+        } else if(!f && lm && lm.h){                                             // pas encore sur Drive
+          const u = await rcGet(id); if(u) await gPut(null, "rc-"+id, u, "text/plain", {h:lm.h, t:String(lm.t)});
+        }
+      }
+      for(const [id, f] of remote){ if(!live.has(id) && S.del[id]) await gfetch("/drive/v3/files/"+f.id, {method:"DELETE"}).catch(()=>{}); }
+      cloud.last = Date.now(); cloudSave();
+      if(changed){ editTrip = null; editExp = null; pendingRc = undefined; renderAll(); }
+      renderCloud();
+    }catch(e){ cloud.err = e.auth ? "auth" : "net"; renderCloud(); }
+    finally{ syncing = null; }
+  })();
+  return syncing;
+}
+async function cloudConnect(){
+  try{ await askToken(!cloud.on); cloud.on = true; cloudSave(); await cloudSync(); }
+  catch(e){ cloud.err = "denied"; renderCloud(); }
+}
+function cloudOff(){
+  const tk = tokGet(); tokSet(null); cloud = {on:false, last:0, err:""}; cloudSave();
+  try{ if(tk && window.google && google.accounts) google.accounts.oauth2.revoke(tk, ()=>{}); }catch(e){}
+  renderCloud();
+}
+function renderCloud(state){
+  const box = $("cloudBox"), pill = $("cloudPill"); if(!box) return;
+  const hm = cloud.last ? new Date(cloud.last).toLocaleString(loc(),{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}) : "";
+  let h = '<h3>'+esc(t("cl_h"))+(isPro()?'':' <span class="badge">Pro</span>')+'</h3><p class="muted small" style="margin:0 0 10px">'+esc(t("cl_p"))+'</p>', p = "";
+  if(!CONFIG.googleClientId){ h += '<span class="badge">'+esc(S.lang==="fr"?"Bientôt":"Coming soon")+'</span>'; }
+  else if(!isPro()){ h += '<div class="msg warn">'+esc(t("cl_pro"))+'</div>'; }
+  else if(!cloud.on){ h += '<button class="btn" type="button" id="bCloudOn">'+esc(t("cl_on"))+'</button>'; }
+  else{
+    const paused = !tokGet();
+    if(state==="busy"){ h += '<div class="msg ok">'+esc(t("cl_busy"))+'</div>'; p = t("cl_pill_busy"); }
+    else if(cloud.err==="net"){ h += '<div class="msg err">'+esc(t("cl_net"))+'</div>'; p = t("cl_pill_err"); }
+    else if(paused || cloud.err==="auth"){ h += '<div class="msg warn">'+esc(t("cl_paused"))+'</div>'; p = t("cl_pill_paused"); }
+    else { h += '<div class="msg ok">'+esc(cloud.last ? t("cl_ok",{d:hm}) : t("cl_busy"))+'</div>'; p = t("cl_pill_ok"); }
+    h += '<div class="row" style="margin-top:10px">'+(paused||cloud.err ? '<button class="btn" type="button" id="bCloudNow">'+esc(t(paused||cloud.err==="auth"?"cl_resume":"cl_now"))+'</button>' : '<button class="btn alt" type="button" id="bCloudNow">'+esc(t("cl_now"))+'</button>')+
+      '<button class="del" type="button" id="bCloudOff" style="display:inline;margin:0">'+esc(t("cl_off"))+'</button></div>';
+  }
+  if(cloud.err==="denied" && !cloud.on) h += '<div class="msg err">'+esc(t("cl_denied"))+'</div>';
+  box.innerHTML = h;
+  pill.hidden = !p; pill.textContent = p; pill.className = "cpill"+(p===t("cl_pill_ok")?" ok":(p===t("cl_pill_busy")?"":" warn"));
+}
+
 /* ---------- wiring ---------- */
+function showTab(k){
+  document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-selected", x.dataset.tab===k ? "true":"false"));
+  ["trips","exp","sum","pro"].forEach(v=>{ $("p-"+v).hidden = v!==k; });
+  if(k==="pro") $("t-pro").scrollIntoView({block:"start"});
+}
 function init(){
   load();
   $("tDate").value = today(); $("eDate").value = today();
@@ -664,12 +887,10 @@ function init(){
   $("expForm").addEventListener("submit", addExp);
   $("eCat").addEventListener("change", ()=>{ $("eTax").checked = !!CATS[$("eCat").value].tax; expHint(); });
   $("langBtn").addEventListener("click", ()=>{ S.lang = S.lang==="fr"?"en":"fr"; save(); renderAll(); });
-  document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click", ()=>{
-    document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-selected", x===b ? "true":"false"));
-    ["trips","exp","sum","pro"].forEach(k=>{ $("p-"+k).hidden = k!==b.dataset.tab; });
-  }));
+  document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click", ()=> showTab(b.dataset.tab)));
   document.addEventListener("click", ev=>{
-    const el = ev.target.closest("[data-del-trip],[data-del-exp],[data-fav],#licRm,[data-edit-trip],[data-edit-exp],[data-dup-trip],[data-dup-exp],[data-rc],#bRcRm,#bDayStart,#bDayEnd,#bDayCancel"); if(!el) return;
+    const el = ev.target.closest("[data-del-trip],[data-del-exp],[data-fav],#licRm,[data-edit-trip],[data-edit-exp],[data-dup-trip],[data-dup-exp],[data-rc],#bRcRm,#bDayStart,#bDayEnd,#bDayCancel,#bTxPro,#bCloudGo"); if(!el) return;
+    if(el.id==="bTxPro" || el.id==="bCloudGo") return showTab("pro");
     if(el.dataset.editTrip) return startEditTrip(el.dataset.editTrip);
     if(el.dataset.editExp) return startEditExp(el.dataset.editExp);
     if(el.dataset.rc) return openReceipt(el.dataset.rc);
@@ -679,24 +900,24 @@ function init(){
     if(el.id==="bDayCancel"){ S.day = null; save(); return renderDay(); }
     if(el.dataset.dupTrip){ const x = S.trips.find(v=>v.id===el.dataset.dupTrip); if(!x) return; const d = today();
       if(!isPro() && monthCount(d.slice(0,7)) >= CONFIG.freeTripsPerMonth) return flash($("tripMsg"),"warn",t("limit",{n:CONFIG.freeTripsPerMonth}));
-      S.trips.push({...x, id:uid(), date:d}); save(); renderTrips(); renderSum(); renderHero(); flash($("tripMsg"),"ok",t("trip_dup")); $("tripMsg").scrollIntoView({block:"nearest"}); return; }
+      S.trips.push({...x, id:uid(), date:d, u:Date.now()}); save(); renderTrips(); renderSum(); renderHero(); flash($("tripMsg"),"ok",t("trip_dup")); $("tripMsg").scrollIntoView({block:"nearest"}); return; }
     if(el.dataset.dupExp){ const x = S.expenses.find(v=>v.id===el.dataset.dupExp); if(!x) return;
-      S.expenses.push({...x, id:uid(), date:today()}); save(); renderExp(); renderSum(); flash($("expMsg"),"ok",t("exp_dup")); $("expMsg").scrollIntoView({block:"nearest"}); return; }
+      S.expenses.push({...x, id:uid(), date:today(), u:Date.now()}); save(); renderExp(); renderSum(); flash($("expMsg"),"ok",t("exp_dup")); $("expMsg").scrollIntoView({block:"nearest"}); return; }
     if((el.dataset.delTrip||el.dataset.delExp) && !el.dataset.armed){ el.dataset.armed="1"; el.textContent=t("del_sure"); el.style.color="var(--alert)"; el.style.fontWeight="600";
       setTimeout(()=>{ if(el.isConnected){ delete el.dataset.armed; el.textContent=t("del"); el.style.color=""; el.style.fontWeight=""; } }, 4000); return; }
-    if(el.dataset.delTrip){ const id = el.dataset.delTrip; S.trips = S.trips.filter(x=>x.id!==id); if(editTrip===id) resetTripForm(); save(); renderTrips(); renderSum(); renderHero(); }
-    else if(el.dataset.delExp){ const id = el.dataset.delExp; S.expenses = S.expenses.filter(x=>x.id!==id); if(editExp===id) resetExpForm(); save();
+    if(el.dataset.delTrip){ const id = el.dataset.delTrip; S.trips = S.trips.filter(x=>x.id!==id); tomb(id); if(editTrip===id) resetTripForm(); save(); renderTrips(); renderSum(); renderHero(); }
+    else if(el.dataset.delExp){ const id = el.dataset.delExp; S.expenses = S.expenses.filter(x=>x.id!==id); tomb(id); if(editExp===id) resetExpForm(); save();
       if(RC.has(id)) rcDel(id).catch(()=>{}).then(()=>renderExp()); renderExp(); renderSum(); }
     else if(el.dataset.fav){ const f = S.favs.find(x=>x.id===el.dataset.fav); if(f){ $("tFrom").value=f.from; $("tTo").value=f.to; $("tPurpose").value=f.purpose; $("tKm").value=f.km; $("tKm").focus(); } }
     else if(el.id==="licRm"){ S.license = null; save(); renderAll(); }
   });
   $("sYear").addEventListener("change", ()=>{ year = +$("sYear").value; renderSum(); });
-  const odoIn = ()=>{ const a = num($("sO1").value), b = num($("sO2").value); S.odo[year] = {start:a, end:b}; save(); renderSum(); renderHero(); };
+  const odoIn = ()=>{ const a = num($("sO1").value), b = num($("sO2").value); S.odo[year] = {start:a, end:b}; saveMeta(); renderSum(); renderHero(); };
   $("sO1").addEventListener("input", odoIn); $("sO2").addEventListener("input", odoIn);
-  $("sName").addEventListener("input", ()=>{ S.settings.name = $("sName").value.trim(); save(); });
-  $("sVeh").addEventListener("input", ()=>{ S.settings.vehicle = $("sVeh").value.trim(); save(); });
-  $("sProv").addEventListener("change", ()=>{ S.settings.prov = $("sProv").value; save(); renderSum(); });
-  $("sReg").addEventListener("change", ()=>{ S.settings.registered = $("sReg").checked; save(); renderSum(); });
+  $("sName").addEventListener("input", ()=>{ S.settings.name = $("sName").value.trim(); saveMeta(); });
+  $("sVeh").addEventListener("input", ()=>{ S.settings.vehicle = $("sVeh").value.trim(); saveMeta(); });
+  $("sProv").addEventListener("change", ()=>{ S.settings.prov = $("sProv").value; saveMeta(); renderSum(); });
+  $("sReg").addEventListener("change", ()=>{ S.settings.registered = $("sReg").checked; saveMeta(); renderSum(); });
   $("bPrint").addEventListener("click", printLog); $("bCsvT").addEventListener("click", csvTrips); $("bCsvE").addEventListener("click", csvExp);
   $("bLic").addEventListener("click", activate);
   $("tCancel").addEventListener("click", ()=>{ resetTripForm(); $("tripMsg").innerHTML=""; });
@@ -727,13 +948,24 @@ function init(){
           if(keepIds.has(k) && srcIds.has(k) && typeof u==="string" && u.length < RC_MAX && RC_RE.test(u)) rcs[k] = u; }
         const box = $("bkMsg");
         box.innerHTML = '<div class="msg warn">'+esc(t("bk_confirm"))+' <span class="muted">('+clean.trips.length+' / '+clean.expenses.length+')</span><div class="row" style="margin-top:8px"><button class="btn" type="button" id="bkYes">'+esc(t("bk_yes"))+'</button><button class="btn alt" type="button" id="bkNo">'+esc(t("bk_no"))+'</button></div></div>';
-        $("bkYes").onclick = async ()=>{ clean.license = S.license; S = clean; save();
-          try{ await idb("readwrite", st => st.clear()); RC.clear(); for(const k in rcs) await rcPut(k, rcs[k]); }catch(e){}
+        $("bkYes").onclick = async ()=>{ clean.license = S.license; const now = Date.now();
+          // Une restauration remplace tout : les éléments absents de la sauvegarde sont marqués supprimés pour les autres appareils.
+          S.trips.concat(S.expenses).forEach(x=>{ if(!clean.trips.some(y=>y.id===x.id) && !clean.expenses.some(y=>y.id===x.id)) clean.del[x.id] = now; });
+          clean.trips.concat(clean.expenses).forEach(x=>{ x.u = now; delete clean.del[x.id]; }); clean.mt = now; S = clean; save();
+          try{ await idb("readwrite", st => st.clear()); RC.clear(); rcMetaReset(); for(const k in rcs){ await rcPut(k, rcs[k]); rcMark(k, rcs[k]); } }catch(e){}
           editTrip = null; editExp = null; pendingRc = undefined; renderAll(); flash(box,"ok",t("bk_ok")); };
         $("bkNo").onclick = ()=>{ box.innerHTML=""; };
       }catch(e){ flash($("bkMsg"),"err",t("bk_bad")); } ev.target.value=""; };
     rd.readAsText(f);
   });
+  document.addEventListener("click", ev=>{ const el = ev.target.closest("#bCloudOn,#bCloudNow,#bCloudOff,#cloudPill"); if(!el) return;
+    if(el.id==="bCloudOn") return cloudConnect();
+    if(el.id==="bCloudOff") return cloudOff();
+    if(el.id==="cloudPill"){ if(tokGet() && !cloud.err) return showTab("pro"); }
+    if(tokGet()) return cloudSync(); return cloudConnect();
+  });
+  document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="visible" && cloud.on && cloudReady() && tokGet()) cloudSync(); });
+  if(cloud.on && cloudReady() && tokGet()) cloudSync();
   recheck(); refreshFx();
   rcLoadKeys().then(()=>{ renderExp(); });
   if("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
